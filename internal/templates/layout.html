@@ -1,0 +1,435 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{.CSRFToken}}">
+  <meta name="color-scheme" content="light dark">
+  <script src="/static/js/theme-init.js"></script>
+  <title>{{.Title}} · Mirador</title>
+  <link rel="icon" href="/static/icons/favicon.ico?v=2" sizes="16x16 32x32 48x48 256x256">
+  <link rel="icon" href="/static/icons/mirador.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body{{if .Compact}} class="compact" {{end}}>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+  <aside class="sidebar" aria-label="Main navigation">
+    <div class="sidebar-header">
+      <a class="brand" href="/"><img class="brand-icon" src="/static/icons/mirador.svg?v=2" alt=""
+          aria-hidden="true">Mirador</a>
+    </div>
+    <nav class="sidebar-nav" aria-label="Main">
+      <a href="/" class="{{if eq .Nav " accounts"}}active{{end}}">Accounts</a>
+      <a href="/cases" class="{{if eq .Nav " cases"}}active{{end}}">Cases</a>
+      <a href="/tags" class="{{if eq .Nav " tags"}}active{{end}}">Tags</a>
+      <a href="/archive" class="{{if eq .Nav " trash"}}active{{end}}">Archive</a>
+      <a href="/api" class="{{if eq .Nav " api"}}active{{end}}">API</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="button ghost small" type="button" data-open-about>About you</button>
+      <button class="button ghost small" type="button" data-open-export>Export</button>
+      <button class="button ghost small" type="button" data-open-import>Import</button>
+      <div class="sidebar-divider"></div>
+      <div class="theme-settings">
+        <button class="button ghost small icon" type="button" data-theme-toggle aria-label="Switch to dark theme"
+          aria-pressed="false" title="Theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path
+              d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4">
+            </path>
+          </svg>
+        </button>
+        <button class="button ghost small" type="button" data-toggle-compact {{if .Compact}}aria-pressed="true"
+          {{end}}>Compact</button>
+      </div>
+      <div class="sidebar-divider"></div>
+      <button class="button ghost small" type="button" data-check-update data-app-version="{{.Version}}">Check for
+        updates</button>
+      <div class="sidebar-status">
+        <span>Mirador <strong>{{if ne .Version "dev"}}v{{end}}{{.Version}}</strong></span>
+      </div>
+      <a class="sidebar-link" href="https://github.com/jplassnibatt/mirador/issues" id="issue-link" target="_blank"
+        rel="noopener noreferrer">Found a bug? Have an issue?<br>Open an issue on GitHub</a>
+      <div class="sidebar-status">
+        <span class="muted">Local only · <a href="/health">health</a></span>
+        <span class="muted">Today: {{.Today}}</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <div class="mobile-bar">
+      <button class="button ghost small icon" type="button" data-sidebar-toggle aria-label="Open navigation"
+        aria-expanded="false">☰</button>
+      <a class="brand" href="/">Mirador</a>
+    </div>
+
+    {{if or (eq .Nav "accounts") (eq .Nav "cases")}}
+    <form class="tagbar filterbar" method="get" action="{{.Path}}" data-filter-form>
+      <span class="muted">Filter</span>
+      <input class="filter-search" type="search" name="q" value="{{.Search}}" placeholder='{{if eq .Nav "accounts"}}Search account name{{else}}Search cases or accounts{{end}}' aria-label='{{if eq .Nav "accounts"}}Search account name{{else}}Search cases or accounts{{end}}'>
+      {{if eq .Nav "accounts"}}
+      <label class="check compact"><input type="checkbox" name="show_done" value="1" {{if .ShowDone}}checked{{end}}>
+        Show
+        done</label>
+      {{end}}
+      {{if eq .Nav "cases"}}
+      {{if ne .Status "completed"}}
+      <label class="check compact"><input type="checkbox" name="show_done" value="1" {{if .ShowDone}}checked{{end}}>
+        Show
+        done</label>
+      {{end}}
+      {{end}}
+      {{if .FilterCategories}}
+      <details class="facet-menu" data-facet="category">
+        <summary class="button ghost small">Category{{if .CategoryFilters}} <span class="facet-count">{{len
+            .CategoryFilters}}</span>{{end}}</summary>
+        <div class="facet-panel" role="group" aria-label="Category">
+          {{range .FilterCategories}}
+          <label class="check compact"><input type="checkbox" name="category_id" value="{{.ID}}" {{if $.CategorySelected
+              .ID}}checked{{end}}> {{.Name}}</label>
+          {{end}}
+        </div>
+      </details>
+      {{end}}
+      {{if .CSMOptions}}
+      <details class="facet-menu" data-facet="csm">
+        <summary class="button ghost small">CSM{{if .CSMFilters}} <span class="facet-count">{{len
+            .CSMFilters}}</span>{{end}}</summary>
+        <div class="facet-panel" role="group" aria-label="CSM">
+          {{range .CSMOptions}}
+          <label class="check compact"><input type="checkbox" name="csm" value="{{.}}" {{if $.CSMSelected
+              .}}checked{{end}}> {{.}}</label>
+          {{end}}
+        </div>
+      </details>
+      {{end}}
+      {{if .AEOptions}}
+      <details class="facet-menu" data-facet="ae">
+        <summary class="button ghost small">AE{{if .AEFilters}} <span class="facet-count">{{len
+            .AEFilters}}</span>{{end}}
+        </summary>
+        <div class="facet-panel" role="group" aria-label="AE">
+          {{range .AEOptions}}
+          <label class="check compact"><input type="checkbox" name="ae" value="{{.}}" {{if $.AESelected
+              .}}checked{{end}}>
+            {{.}}</label>
+          {{end}}
+        </div>
+      </details>
+      {{end}}
+      <details class="facet-menu" data-facet="churn">
+        <summary class="button ghost small">Churn{{if .ChurnFilters}} <span class="facet-count">{{len
+            .ChurnFilters}}</span>{{end}}</summary>
+        <div class="facet-panel" role="group" aria-label="Churn risk">
+          <label class="check compact"><input type="checkbox" name="churn" value="true" {{if $.ChurnSelected true
+              }}checked{{end}}> At risk</label>
+          <label class="check compact"><input type="checkbox" name="churn" value="false" {{if $.ChurnSelected false
+              }}checked{{end}}> Not at risk</label>
+        </div>
+      </details>
+      {{if .Tags}}
+      <details class="facet-menu" data-facet="tag">
+        <summary class="button ghost small">Tags{{if .TagFilters}} <span class="facet-count">{{len
+            .TagFilters}}</span>{{end}}</summary>
+        <div class="facet-panel" role="group" aria-label="Tags">
+          {{range .Tags}}
+          <label class="check compact"><input type="checkbox" name="tag" value="{{.ID}}" {{if $.TagSelected
+              .ID}}checked{{end}}> <span class="tag-chip" style="--tag-color: {{.Color}}">{{.Name}}</span> <span
+              class="count">{{.UsageCount}}</span></label>
+          {{end}}
+        </div>
+      </details>
+      {{end}}
+      {{if .ShowDone}}<input type="hidden" name="show_done" value="1">{{end}}
+      {{if .AccountFiltered}}<a class="button ghost small"
+        href="{{.Path}}{{if .ShowDone}}?show_done=1{{end}}">Clear</a>{{end}}
+    </form>
+    {{end}}
+
+    {{if .Error}}<div class="banner error">{{.Error}}</div>{{end}}
+
+    {{if or (eq .Nav "accounts") (eq .Nav "cases")}}
+    <main class="container" id="main-content">
+      {{template "content" .}}
+    </main>
+    {{else}}
+    <main class="container" id="main-content">
+      {{template "content" .}}
+    </main>
+    {{end}}
+  </div>
+
+  <dialog id="account-drawer" class="drawer" aria-labelledby="drawer-account-title">
+    <div class="drawer-header">
+      <button type="button" class="button ghost icon" data-close-drawer aria-label="Close account details">←</button>
+      <h2 id="drawer-account-title">Account</h2>
+      <span class="save-state" role="status" aria-live="polite"></span>
+      <div class="drawer-actions" id="drawer-account-actions"></div>
+    </div>
+    <div class="drawer-tags" id="drawer-account-tags"></div>
+    <div class="drawer-body" id="drawer-account-body">
+      <div class="drawer-form">
+        <label>Name
+          <div class="url-field" contenteditable="true" data-account-field="name" placeholder="Name or [name](url)">
+          </div>
+        </label>
+        <label>Category
+          <select data-account-field="category_id">
+            {{range .FilterCategories}}
+            <option value="{{.ID}}">{{.Name}}</option>
+            {{end}}
+          </select>
+        </label>
+        <label>Subdomain
+          <div class="url-field" contenteditable="true" data-account-field="subdomain"
+            placeholder="URLs and [text](url) become links"></div>
+        </label>
+        <div class="field-pair person-section">
+          <div class="person-field" data-person="csm">
+            <label>CSM</label>
+            <div class="person-view url-field">
+              <span class="person-preview" data-person-preview="csm"></span>
+              <button type="button" class="button ghost tiny" data-person-edit="csm">Edit</button>
+            </div>
+            <div class="field-pair person-edit" data-person-edit-fields="csm" hidden>
+              <label>Name <input data-account-field="csm_name" maxlength="200" autocomplete="off"></label>
+              <label>Slack link <input data-account-field="csm_link" maxlength="2000" placeholder="https://…"></label>
+            </div>
+          </div>
+          <div class="person-field" data-person="ae">
+            <label>AE</label>
+            <div class="person-view url-field">
+              <span class="person-preview" data-person-preview="ae"></span>
+              <button type="button" class="button ghost tiny" data-person-edit="ae">Edit</button>
+            </div>
+            <div class="field-pair person-edit" data-person-edit-fields="ae" hidden>
+              <label>Name <input data-account-field="ae_name" maxlength="200" autocomplete="off"></label>
+              <label>Slack link <input data-account-field="ae_link" maxlength="2000" placeholder="https://…"></label>
+            </div>
+          </div>
+        </div>
+        <label>ChatApp channel
+          <div class="url-field" contenteditable="true" data-account-field="chatapp_channel"></div>
+        </label>
+        <div class="field-pair">
+          <label>ARR <input data-account-field="arr" maxlength="200"></label>
+          <label>Renewal date <input type="date" data-account-field="renewal_date"></label>
+        </div>
+        <div class="field">
+          <span class="field-label">Churn risk</span>
+          <div class="segment" role="group" aria-label="Churn risk">
+            <button type="button" class="button ghost small" data-account-churn="" aria-pressed="false">Not set</button>
+            <button type="button" class="button ghost small" data-account-churn="true" aria-pressed="false">At
+              risk</button>
+            <button type="button" class="button ghost small" data-account-churn="false" aria-pressed="false">Not at
+              risk</button>
+          </div>
+        </div>
+        <label>Details
+          <div class="url-field notes-field" contenteditable="true" data-account-field="details" data-rich></div>
+        </label>
+        <fieldset class="tags-field">
+          <legend>Tags</legend>
+          {{range .Tags}}
+          <label class="check compact"><input type="checkbox" data-account-tag="{{.ID}}"> <span class="tag-chip"
+              style="--tag-color: {{.Color}}">{{.Name}}</span></label>
+          {{end}}
+        </fieldset>
+        <section class="drawer-section">
+          <div class="panel-cases-header">
+            <h3>Cases</h3>
+            <button class="button small" type="button" data-add-case-from-panel data-account-id="">Add case</button>
+          </div>
+          <div id="drawer-account-cases"></div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="case-drawer" class="drawer" aria-labelledby="drawer-case-title">
+    <div class="drawer-header">
+      <button type="button" class="button ghost icon" data-close-drawer aria-label="Close case details">←</button>
+      <h2 id="drawer-case-title">Case</h2>
+      <span class="save-state" role="status" aria-live="polite"></span>
+      <div class="drawer-actions" id="drawer-case-actions"></div>
+    </div>
+    <div class="drawer-body" id="drawer-case-body">
+      <div class="drawer-form">
+        <label>Title <input data-case-field="title" maxlength="300" required></label>
+        <div class="field-pair">
+          <label>Due date <input type="date" data-case-field="due_date"></label>
+          <label class="check compact"><input type="checkbox" data-case-field="completed"> Completed</label>
+        </div>
+        <label>Ticket #
+          <div class="url-field" contenteditable="true" data-case-field="ticket" data-rich></div>
+        </label>
+        <label>Details
+          <div class="url-field notes-field" contenteditable="true" data-case-field="details" data-rich></div>
+        </label>
+        <section class="drawer-section">
+          <h3>Account</h3>
+          <div id="drawer-case-account-info"></div>
+        </section>
+        <section class="drawer-section">
+          <div class="panel-cases-header">
+            <h3 id="drawer-case-notes-count">Notes</h3>
+            <button class="button small" type="button" data-add-note-from-panel>Add note</button>
+          </div>
+          <div class="case-notes-list" id="drawer-case-notes"></div>
+          <div class="panel-case-form" id="drawer-case-note-form" hidden>
+            <form>
+              <label>New note
+                <div class="url-field notes-field" contenteditable="true" data-field="note" data-rich
+                  placeholder="Add a note… URLs become links"></div>
+                <input type="hidden" name="note" value="">
+              </label>
+              <button type="button" class="button ghost small" data-close-panel-note>Cancel</button>
+              <button class="button small" type="submit">Add note</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="category-dialog" class="dialog" closedby="any" aria-labelledby="category-dialog-title">
+    <form method="dialog" data-api="/api/v1/categories" data-method="PUT" data-kind="category-edit">
+      <h2 id="category-dialog-title">Edit category</h2>
+      <input type="hidden" name="id">
+      <label>Name <input name="name" required maxlength="200" autofocus></label>
+      <label>Color <input type="color" name="color" value="#3b82f6"></label>
+      <label class="check"><input type="checkbox" name="expanded" checked> Expanded</label>
+      <div class="dialog-actions">
+        <button type="button" class="button ghost" data-close-dialog>Cancel</button>
+        <button type="submit" class="button">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="tag-dialog" class="dialog" closedby="any" aria-labelledby="tag-dialog-title">
+    <form method="dialog" data-api="/api/v1/tags" data-method="PUT" data-kind="tag-edit">
+      <h2 id="tag-dialog-title">Edit tag</h2>
+      <input type="hidden" name="id">
+      <label>Name <input name="name" required maxlength="200" autofocus></label>
+      <label>Color <input type="color" name="color" value="#3b82f6"></label>
+      <div class="dialog-actions">
+        <button type="button" class="button ghost" data-close-dialog>Cancel</button>
+        <button type="submit" class="button">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="case-dialog" class="dialog" closedby="any" aria-labelledby="case-dialog-title">
+    <form id="case-edit-form" method="dialog" data-api="/api/v1/cases" data-method="PUT" data-kind="case-edit">
+      <h2 id="case-dialog-title">Edit case</h2>
+      <input type="hidden" name="id">
+      <label>Title <input name="title" placeholder="Case name" required maxlength="300" autofocus></label>
+      <label>Due date <input type="date" name="due_date"></label>
+      <label>Ticket #
+        <div class="url-field" contenteditable="true" data-field="ticket" data-rich aria-label="Ticket"
+          placeholder="Ticket # (optional) — URLs and [text](url) become links"></div>
+        <input type="hidden" name="ticket" value="">
+      </label>
+      <label>Details
+        <div class="url-field notes-field" contenteditable="true" data-field="details" data-rich aria-label="Details"
+          placeholder="Details (optional) — URLs and [text](url) become links"></div>
+        <input type="hidden" name="details" value="">
+      </label>
+      <label class="check"><input type="checkbox" name="completed"> Completed</label>
+    </form>
+    <section class="case-notes">
+      <h3>Case notes</h3>
+      <div id="case-notes-list" class="case-notes-list"></div>
+    </section>
+    <div class="dialog-actions">
+      <button type="button" class="button ghost" data-close-dialog>Cancel</button>
+      <button type="button" class="button" data-save-case>Save</button>
+    </div>
+  </dialog>
+
+  <dialog id="about-dialog" class="dialog" closedby="any" aria-labelledby="about-dialog-title">
+    <form id="about-form">
+      <h2 id="about-dialog-title">About you</h2>
+      <p class="muted">Required for Salesforce actions: it is passed to the sf CLI as <code>--target-org</code>. Run
+        <code>sf login web</code> first.</p>
+      <label>Email
+        <input type="email" name="user_email" autocomplete="email" placeholder="you@example.com">
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="button ghost" data-close-dialog>Cancel</button>
+        <button type="submit" class="button">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="export-dialog" class="dialog" closedby="any" aria-labelledby="export-dialog-title">
+    <form id="export-form">
+      <h2 id="export-dialog-title">Export</h2>
+      <p class="muted">Choose whether to include archived rows.</p>
+      <label>Include archived rows
+        <select name="active_only">
+          <option value="0">Yes</option>
+          <option value="1">No (active only)</option>
+        </select>
+      </label>
+      <fieldset class="sections">
+        <legend>Sections</legend>
+        <label><input type="checkbox" name="sections" value="categories" checked> Categories</label>
+        <label><input type="checkbox" name="sections" value="tags" checked> Tags</label>
+        <label><input type="checkbox" name="sections" value="accounts" checked> Accounts</label>
+        <label><input type="checkbox" name="sections" value="cases" checked> Cases</label>
+      </fieldset>
+      <div class="dialog-actions">
+        <button type="button" class="button ghost" data-close-dialog>Cancel</button>
+        <button type="submit" class="button">Export</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="import-dialog" class="dialog" closedby="any" aria-labelledby="import-dialog-title">
+    <form id="import-form">
+      <h2 id="import-dialog-title">Import</h2>
+      <p class="muted">Choose input method and how to handle name conflicts.</p>
+      <div id="import-input-options">
+        <label>Select file
+          <input type="file" name="file" accept=".json,application/json">
+        </label>
+        <p class="muted" id="import-paste-hint" style="margin-top:0.5rem">Or paste JSON content:</p>
+        <label id="import-json-label">JSON content
+          <textarea name="json" rows="8" spellcheck="false"></textarea>
+        </label>
+      </div>
+      <label>When names match
+        <select name="conflict">
+          <option value="duplicate">Duplicate (rename imported copies)</option>
+          <option value="override">Override existing records</option>
+        </select>
+      </label>
+      <fieldset class="sections">
+        <legend>Sections</legend>
+        <label><input type="checkbox" name="sections" value="categories" checked> Categories</label>
+        <label><input type="checkbox" name="sections" value="tags" checked> Tags</label>
+        <label><input type="checkbox" name="sections" value="accounts" checked> Accounts</label>
+        <label><input type="checkbox" name="sections" value="cases" checked> Cases</label>
+      </fieldset>
+      <div class="dialog-actions">
+        <button type="button" class="button ghost" data-close-dialog>Cancel</button>
+        <button type="submit" class="button">Import</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toast-message"></span>
+    <button type="button" id="toast-close" class="toast-close" aria-label="Dismiss notification">×</button>
+  </div>
+  </body>
+
+</html>
+{{end}}

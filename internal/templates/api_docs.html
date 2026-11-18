@@ -1,0 +1,85 @@
+{{define "content"}}
+<section class="page-head">
+  <div>
+    <h1>API documentation</h1>
+    <p class="muted">All endpoints are under <code>/api/v1</code> unless noted. Authenticate with an API key via the <code>Mirador-Api-Key</code> header.</p>
+  </div>
+</section>
+
+{{range .APISections}}
+<section class="api-section">
+  <h2>{{.Title}}</h2>
+  <p class="muted">{{.Description}}</p>
+  <table class="api-table">
+    <thead>
+      <tr><th style="width:6%">Method</th><th style="width:50%">Endpoint</th><th style="width:10%">Required</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      {{range .Endpoints}}
+      <tr>
+        <td><code class="api-method">{{.Method}}</code></td>
+        <td><code class="api-endpoint">{{.Path}}</code>{{if .Params}} <span class="muted">{{.Params}}</span>{{end}}</td>
+        <td>{{if .Required}}<span class="badge">{{join .Required ", "}}</span>{{end}}</td>
+        <td>{{.Description}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}
+
+<section class="api-section">
+  <h2>Authentication</h2>
+  <p class="muted">Create an API key on the <a href="/api">API</a> page. The full key is shown once at creation.</p>
+  <pre><code>curl -H "Mirador-Api-Key: mir_abcd1234..." \
+  http://localhost:8080/api/v1/accounts</code></pre>
+</section>
+
+<section class="api-section">
+  <h2>Examples</h2>
+  <h3>List all accounts</h3>
+  <pre><code>curl -H "Mirador-Api-Key: $MIRADOR_APIKEY" \
+  http://localhost:8080/api/v1/accounts</code></pre>
+  <h3>Create a case</h3>
+  <pre><code>curl -H "Mirador-Api-Key: $MIRADOR_APIKEY" \
+  -d '{"account_id":1,"title":"Call client","due_date":"2026-12-01","details":"Follow up"}' \
+  http://localhost:8080/api/v1/cases</code></pre>
+  <h3>Create a case without a due date</h3>
+  <p class="muted">Omit <code>due_date</code> to default to today; send an empty string to leave the case undated.</p>
+  <pre><code>curl -H "Mirador-Api-Key: $MIRADOR_APIKEY" \
+  -d '{"account_id":1,"title":"Someday","due_date":""}' \
+  http://localhost:8080/api/v1/cases</code></pre>
+  <h3>Create a case with SFDC Case ID</h3>
+  <pre><code>curl -H "Mirador-Api-Key: $MIRADOR_APIKEY" \
+  -d '{"account_id":1,"title":"Follow up on case","due_date":"2026-12-01","sfdc_case_id":"500XXXXXXXXXXXXXXX"}' \
+  http://localhost:8080/api/v1/cases</code></pre>
+  <h3>Mark a case complete</h3>
+  <pre><code>curl -H "Mirador-Api-Key: $MIRADOR_APIKEY" \
+  -d '{"completed":true}' \
+  -X PUT http://localhost:8080/api/v1/cases/1</code></pre>
+  <h3>Back up all data to a file</h3>
+  <pre><code>curl -H "Mirador-Api-Key: $MIRADOR_APIKEY" \
+  -o mirador-backup.json \
+  http://localhost:8080/api/v1/export</code></pre>
+  <h3>Restore a backup</h3>
+  <p class="muted">Plain import appends every case. Use <code>conflict=override</code> to update cases instead of duplicating them.</p>
+  <pre><code>curl -H "Mirador-Api-Key: $MIRADOR_APIKEY" \
+  --data-binary @mirador-backup.json \
+  "http://localhost:8080/api/v1/import?conflict=override"</code></pre>
+  <h3>Add a note to a case</h3>
+  <pre><code>curl -H "Mirador-Api-Key: $MIRADOR_APIKEY" \
+  -d '{"note":"Left voicemail"}' \
+  http://localhost:8080/api/v1/cases/1/notes</code></pre>
+  <h3>Add internal post to SFDC Case</h3>
+  <pre><code>curl -H "Mirador-Api-Key: $MIRADOR_APIKEY" \
+  -d '{"internal_post":"Customer confirmed requirements"}' \
+  http://localhost:8080/api/v1/cases/1/sfdc-internal-post</code></pre>
+  <h3>Mark SFDC Case as Completed</h3>
+  <pre><code>curl -H "Mirador-Api-Key: $MIRADOR_APIKEY" \
+  -X POST http://localhost:8080/api/v1/cases/1/sfdc-complete</code></pre>
+  <h3>Reject SFDC Case</h3>
+  <pre><code>curl -H "Mirador-Api-Key: $MIRADOR_APIKEY" \
+  -d '{"reason":"Customer declined proposal"}' \
+  http://localhost:8080/api/v1/cases/1/sfdc-reject</code></pre>
+</section>
+{{end}}

@@ -1,0 +1,48 @@
+{{define "case-row"}}
+<li class="case-row {{if .Case.Completed}}done{{end}} {{if .Case.Overdue}}overdue{{end}}" data-case-id="{{.Case.ID}}"
+  data-due-date="{{.Case.DueDate}}" data-sort-order="{{.Case.SortOrder}}" data-account-id="{{.Case.AccountID}}" {{if
+  .Draggable}}draggable="true" {{end}}>
+  <span class="drag-handle" title="{{if .Draggable}}Drag within the same due date{{else}}Completed case{{end}}"
+    aria-hidden="true">⋮⋮</span>
+  <input type="checkbox" class="case-check" data-toggle-case="{{.Case.ID}}" {{if .Case.Completed}}checked{{end}}
+    aria-label="Mark case complete or incomplete">
+  <div class="case-main">
+    {{if .OpenDetails}}
+    <button type="button" class="case-title case-title-link" data-open-case-details data-id="{{.Case.ID}}"
+      data-account-id="{{.Case.AccountID}}" {{if .Draggable}}draggable="true" {{end}}>{{.Case.Title}}</button>
+    {{else}}
+    <span class="case-title">{{.Case.Title}}</span>
+    {{end}}
+    <span class="count">{{.Case.NotesCount}} {{if eq .Case.NotesCount 1}}note{{else}}notes{{end}}</span>
+    <div class="case-meta">
+      <span class="due">{{if .Case.DueDate}}{{dueLabel .Case.DueDate}}{{else}}—{{end}}</span>
+      {{if .Case.Overdue}}<span class="badge overdue-badge">⚠ Overdue{{with overdueDays .Case.DueDate}}
+        {{.}}d{{end}}</span>{{end}}
+      {{if .ShowAccount}}<span class="crumb">{{.Case.CategoryName}} / {{.Case.AccountName}}</span>{{end}}
+      {{if .MatchingFilters}}<span class="crumb-match muted">- Matching filters:
+        {{range $i, $f := .MatchingFilters}}
+        {{if $i}} - {{end}}
+        {{if $f.IsTag}}<span class="tag-chip" style="--tag-color: {{$f.Color}}">{{$f.Label}}</span>{{else}}<span
+          class="strong">{{$f.Label}}</span>{{end}}
+        {{end}}
+      </span>{{end}}
+    </div>
+  </div>
+</li>
+{{end}}
+
+{{define "account-row"}}
+<li class="account-row" data-account-id="{{.Account.ID}}" draggable="true" data-draggable-account>
+  <div class="account-head">
+    <span class="drag-handle" title="Drag to move to another category" aria-hidden="true">⋮⋮</span>
+    <div class="account-title">
+      <button type="button" class="account-name" data-open-account-details
+        data-id="{{.Account.ID}}">{{.Account.Name}}</button>
+      <span class="count">{{len .Cases}} {{if eq (len .Cases) 1}}case{{else}}cases{{end}}</span>
+      <div class="account-meta">
+        {{range .Account.Tags}}<span class="tag-chip" style="--tag-color: {{.Color}}">{{.Name}}</span>{{end}}
+      </div>
+    </div>
+  </div>
+</li>
+{{end}}

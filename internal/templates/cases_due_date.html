@@ -1,0 +1,38 @@
+{{define "content"}}
+<section class="page-head">
+  <div>
+    <h1>Cases <span class="count">{{.CaseCount}}</span></h1>
+    <div class="filter-mode">
+      <label class="pill {{if not (or (eq .Status "completed") (eq .Status "no_due_date"))}}active{{end}}">
+        <input type="radio" name="status" value="open" {{if not (or (eq .Status "completed") (eq .Status "no_due_date"))}}checked{{end}}> Open <span class="count">{{.OpenCaseCount}}</span>
+      </label>
+      <label class="pill {{if eq .Status "completed"}}active{{end}}">
+        <input type="radio" name="status" value="completed" {{if eq .Status "completed"}}checked{{end}}> Completed <span class="count">{{.CompletedCaseCount}}</span>
+      </label>
+      <label class="pill {{if eq .Status "no_due_date"}}active{{end}}">
+        <input type="radio" name="status" value="no_due_date" {{if eq .Status "no_due_date"}}checked{{end}}> No due date <span class="count">{{.NoDueDateCaseCount}}</span>
+      </label>
+    </div>
+    <p class="muted">Every case from every account, grouped by due date.</p>
+  </div>
+</section>
+
+{{if not .DateGroups}}
+  <div class="empty">{{if eq .Status "no_due_date"}}No open cases without a due date.{{else if .AccountFiltered}}No cases match the filter.{{else}}No cases due. Add cases from an account.{{end}}</div>
+{{end}}
+
+<div class="date-groups">
+  {{range .DateGroups}}
+    <section class="date-group {{if and .Date (lt .Date $.Today)}}past{{end}}" data-date="{{.Date}}">
+      <header class="date-head">
+        <h2>{{if .Date}}{{dueLabel .Date}}{{else}}No due date{{end}}</h2>
+        {{with dueWeekday .Date}}<span class="muted">{{.}}</span>{{end}}
+        <span class="count">{{len .Cases}}</span>
+      </header>
+      <ul class="case-list date-case-list" data-case-list data-date="{{.Date}}">
+        {{range .Cases}}{{template "case-row" .}}{{end}}
+      </ul>
+    </section>
+  {{end}}
+</div>
+{{end}}

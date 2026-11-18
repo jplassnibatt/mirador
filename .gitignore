@@ -1,0 +1,24 @@
+/mirador*
+/Mirador.app
+*.db
+*.db-wal
+*.db-shm
+
+# Go
+*.exe
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDEs
+.idea/
+.vscode/
+
+# Local environment
+.env
+.env.local
+-H
+package.json
+package-lock.json
