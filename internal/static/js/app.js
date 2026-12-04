@@ -1968,7 +1968,7 @@
 
     if (closeCaseBtn) {
       event.preventDefault();
-      const form = document.getElementById("panel-case-form");
+      const form = document.getElementById("drawer-account-case-form");
       if (form) form.hidden = true;
       return;
     }
