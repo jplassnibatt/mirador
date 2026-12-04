@@ -367,6 +367,37 @@ func seedAPI(t *testing.T, api *testAPI) apiSeed {
 	return seed
 }
 
+func TestMarkdownDetailsRoundTrip(t *testing.T) {
+	api, _ := newTestAPI(t)
+	seed := seedAPI(t, api)
+
+	markdown := "# Title\n\n| Name | Value |\n| --- | --- |\n| A | 1 |\n\n- one\n- two\n\n[link](https://example.com)"
+	created := createJSON[db.Case](t, api, "/api/v1/cases", map[string]any{
+		"account_id": seed.account.ID,
+		"title":      "Markdown",
+		"details":    markdown,
+		"due_date":   "2030-06-01",
+	})
+	if created.Details != markdown {
+		t.Fatalf("created details = %q, want %q", created.Details, markdown)
+	}
+
+	resp := api.jsonRequest(http.MethodGet, fmt.Sprintf("/api/v1/cases/%d", created.ID), nil, http.StatusOK)
+	var fetched db.Case
+	decode(t, resp.Body, &fetched)
+	resp.Body.Close()
+	if fetched.Details != markdown {
+		t.Fatalf("fetched details = %q, want %q", fetched.Details, markdown)
+	}
+
+	note := createJSON[db.CaseNote](t, api, fmt.Sprintf("/api/v1/cases/%d/notes", created.ID), map[string]any{
+		"note": markdown,
+	})
+	if note.Note != markdown {
+		t.Fatalf("created note = %q, want %q", note.Note, markdown)
+	}
+}
+
 func TestAccountDefaultOrder(t *testing.T) {
 	api, _ := newTestAPI(t)
 	category := createJSON[db.Category](t, api, "/api/v1/categories", map[string]any{"name": "Work"})

@@ -893,6 +893,116 @@ textarea:focus-visible {
 
 .notes-field {
   min-height: 4.5rem;
+  white-space: normal;
+}
+
+/* Details and notes render Markdown; raw source is shown only while editing. */
+.notes-field[data-editing="1"] {
+  white-space: pre-wrap;
+}
+
+.notes-field,
+.case-note-text {
+  overflow-wrap: anywhere;
+}
+
+.notes-field > :first-child,
+.case-note-text > :first-child {
+  margin-top: 0;
+}
+
+.notes-field > :last-child,
+.case-note-text > :last-child {
+  margin-bottom: 0;
+}
+
+.notes-field p,
+.case-note-text p {
+  margin: 0 0 0.5rem;
+}
+
+.notes-field ul,
+.notes-field ol,
+.case-note-text ul,
+.case-note-text ol {
+  margin: 0.35rem 0 0.5rem;
+  padding-left: 1.35rem;
+}
+
+.notes-field li,
+.case-note-text li {
+  margin: 0.15rem 0;
+}
+
+.notes-field table,
+.case-note-text table {
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+  width: 100%;
+}
+
+.notes-field th,
+.notes-field td,
+.case-note-text th,
+.case-note-text td {
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.notes-field th,
+.case-note-text th {
+  background: var(--panel-2);
+  font-weight: 600;
+}
+
+.notes-field code,
+.case-note-text code {
+  background: var(--panel-2);
+  border-radius: 3px;
+  font-size: 0.85em;
+  padding: 0.05rem 0.3rem;
+}
+
+.notes-field pre,
+.case-note-text pre {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin: 0.5rem 0;
+  overflow: auto;
+  padding: 0.5rem 0.6rem;
+}
+
+.notes-field pre code,
+.case-note-text pre code {
+  background: none;
+  padding: 0;
+}
+
+.notes-field blockquote,
+.case-note-text blockquote {
+  border-left: 3px solid var(--border-strong);
+  color: var(--muted);
+  margin: 0.5rem 0;
+  padding-left: 0.7rem;
+}
+
+.notes-field h1,
+.notes-field h2,
+.notes-field h3,
+.notes-field h4,
+.notes-field h5,
+.notes-field h6,
+.case-note-text h1,
+.case-note-text h2,
+.case-note-text h3,
+.case-note-text h4,
+.case-note-text h5,
+.case-note-text h6 {
+  font-size: 1rem;
+  margin: 0.6rem 0 0.3rem;
 }
 
 label {

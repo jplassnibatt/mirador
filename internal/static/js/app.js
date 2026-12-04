@@ -421,6 +421,78 @@
     return div.innerHTML;
   }
 
+  // Details and notes are stored as Markdown. marked handles GFM tables; the
+  // DOMPurify hook below strips unsafe HTML and forces every link to open in a
+  // new tab with noopener/noreferrer.
+  if (window.DOMPurify) {
+    window.DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+      if (node.tagName === "A") {
+        node.setAttribute("target", "_blank");
+        node.setAttribute("rel", "noopener noreferrer");
+      }
+    });
+  }
+
+  function renderMarkdown(value) {
+    const text = String(value ?? "").trim();
+    if (!text) return "";
+    if (!window.marked || !window.DOMPurify) {
+      return escapeHtml(text).replace(/\n/g, "<br>");
+    }
+    return window.DOMPurify.sanitize(
+      window.marked.parse(text, { gfm: true, breaks: true }),
+      { ADD_ATTR: ["target"] }
+    );
+  }
+
+  // A details/notes field renders Markdown when idle and switches to plain
+  // Markdown source when focused, so tables keep their pipe syntax and links
+  // stay clickable while the field is not being edited.
+  function isMarkdownField(el) {
+    return Boolean(el && el.classList.contains("notes-field") && el.hasAttribute("data-rich"));
+  }
+
+  function initMarkdownField(div) {
+    if (div.dataset.raw === undefined) {
+      div.dataset.raw = div.textContent.replace(/\u00a0/g, " ").trim();
+      div.dataset.editing = "1";
+      div.setAttribute("contenteditable", "true");
+    }
+    if (!div.hasAttribute("tabindex")) div.tabIndex = 0;
+  }
+
+  function renderMarkdownView(div) {
+    div.dataset.editing = "0";
+    div.setAttribute("contenteditable", "false");
+    div.setAttribute("aria-readonly", "true");
+    div.innerHTML = div.dataset.raw.trim() ? renderMarkdown(div.dataset.raw) : "";
+  }
+
+  function editMarkdownField(div) {
+    if (!isMarkdownField(div)) return;
+    initMarkdownField(div);
+    if (div.dataset.editing !== "1") {
+      div.dataset.editing = "1";
+      div.setAttribute("contenteditable", "true");
+      div.removeAttribute("aria-readonly");
+      div.textContent = div.dataset.raw;
+    }
+    div.focus();
+    const range = document.createRange();
+    range.selectNodeContents(div);
+    range.collapse(false);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
+  function finishMarkdownField(div) {
+    if (!isMarkdownField(div) || div.dataset.editing !== "1") return;
+    div.dataset.raw = div.innerText.replace(/\u00a0/g, " ").trim();
+    renderMarkdownView(div);
+    if (div.dataset.field) syncUrlField(div);
+  }
+
   // renderLink turns a stored value into a safe external link. It supports the
   // markdown-style [text](url) pattern so users can store a display name with
   // the link, for example "[Google](https://www.google.com/?hl=es)". A plain
@@ -482,9 +554,16 @@
     }
   }
 
-  // Serialize contenteditable note content back to plain text. Links become
-  // [text](url) like the account URL fields; line breaks are preserved.
+  // Serialize contenteditable content back to plain text. Markdown fields keep
+  // their raw source; other rich fields turn links into [text](url) and
+  // preserve line breaks.
   function serializeRichField(root) {
+    if (isMarkdownField(root)) {
+      if (root.dataset.editing === "1") {
+        return root.innerText.replace(/\u00a0/g, " ").trim();
+      }
+      return String(root.dataset.raw ?? "");
+    }
     let out = "";
     const walk = (node) => {
       if (node.nodeType === Node.TEXT_NODE) {
@@ -509,11 +588,18 @@
     return out.replace(/\u00a0/g, " ").replace(/\n{3,}/g, "\n\n").trim();
   }
 
-  // Fill a contenteditable note field, rendering links so they are clickable
-  // while editing (same approach as the account URL fields).
+  // Fill a contenteditable field. Markdown fields render in place; other rich
+  // fields keep the single-link representation used by URL fields.
   function setRichField(div, value) {
+    if (!div) return;
     const text = String(value ?? "");
-    div.innerHTML = text.trim() ? renderNote(text) : "";
+    if (isMarkdownField(div)) {
+      div.dataset.raw = text;
+      renderMarkdownView(div);
+      if (!div.hasAttribute("tabindex")) div.tabIndex = 0;
+      return;
+    }
+    div.innerHTML = text.trim() ? renderLink(text) : "";
   }
 
   // Fill a form's rich field (hidden input + contenteditable editor).
@@ -542,9 +628,11 @@
     selection.addRange(range);
   }
 
-  // Sync all contenteditable URL fields to their hidden inputs before submit.
+  // Sync contenteditable URL fields to their hidden inputs before submit.
+  // Markdown fields render when idle, so they are matched without requiring
+  // contenteditable to be on.
   function syncAllUrlFields(form) {
-    form.querySelectorAll('[contenteditable="true"][data-field]').forEach(syncUrlField);
+    form.querySelectorAll('[data-field][data-rich], [contenteditable="true"][data-field]').forEach(syncUrlField);
   }
 
   // escapeAttr escapes a value for use inside a double-quoted HTML attribute.
@@ -552,22 +640,41 @@
     return escapeHtml(String(value ?? "")).replace(/"/g, "&quot;");
   }
 
-  // renderNote escapes free-form note text and turns URLs into links using the
-  // same representation as the account link fields: a plain http(s) URL or the
-  // markdown-style [text](url). Line breaks are preserved.
+  // renderNote renders free-form details and notes as Markdown.
   function renderNote(value) {
-    const text = String(value ?? "").trim();
-    if (!text) return "—";
-    const linkify = (match, label, markdownUrl, plainUrl) => {
-      const url = (markdownUrl || plainUrl || "").replace(/[.,;:!?]+$/, "");
-      const href = url.replace(/"/g, "&quot;");
-      const linkText = label !== undefined ? label : url;
-      return `<a href="${href}" target="_blank" rel="noopener noreferrer">${linkText}</a>`;
-    };
-    return escapeHtml(text)
-      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<)]+)/g, linkify)
-      .replace(/\n/g, "<br>");
+    return renderMarkdown(value);
   }
+
+  // Markdown fields render when idle; a click (or Enter/F2) opens the raw
+  // Markdown for editing. Links keep working because they are only rendered
+  // while the field is not contenteditable.
+  document.addEventListener("click", (event) => {
+    const div = event.target.closest?.('[data-rich].notes-field');
+    if (!div || event.target.closest("a") || div.dataset.editing === "1") return;
+    event.preventDefault();
+    editMarkdownField(div);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const div = event.target.closest?.('[data-rich].notes-field');
+    if (!div || div.dataset.editing === "1") return;
+    if (event.key !== "Enter" && event.key !== "F2") return;
+    event.preventDefault();
+    editMarkdownField(div);
+  });
+
+  // Keep the raw Markdown current while typing so autosave handlers see it.
+  document.addEventListener("input", (event) => {
+    const div = event.target.closest?.('[data-rich].notes-field');
+    if (!div || div.dataset.editing !== "1") return;
+    div.dataset.raw = div.innerText.replace(/\u00a0/g, " ");
+  });
+
+  // Render Markdown back and sync hidden inputs when the field loses focus.
+  document.addEventListener("focusout", (event) => {
+    const div = event.target.closest?.('[data-rich].notes-field');
+    if (div) finishMarkdownField(div);
+  });
 
   // Sync contenteditable fields when they lose focus. Delegated so fields
   // rendered later (panel forms, case details) work too.
@@ -576,13 +683,22 @@
     if (div) syncUrlField(div);
   });
 
-  // Pasting a plain URL into a rich note field inserts it as a link, matching
-  // the account URL fields.
+  document.querySelectorAll('[data-rich].notes-field').forEach(initMarkdownField);
+
+  // Pasting into a Markdown field inserts plain text so the raw source stays
+  // valid. Other rich fields turn a pasted URL into a link.
   document.addEventListener("paste", (event) => {
     const div = event.target.closest?.('[contenteditable="true"][data-rich]');
     if (!div) return;
     const text = event.clipboardData?.getData("text/plain")?.trim();
-    if (!text || !/^https?:\/\/\S+$/.test(text)) return;
+    if (!text) return;
+    if (isMarkdownField(div)) {
+      event.preventDefault();
+      insertNodeAtCursor(document.createTextNode(text));
+      div.dataset.raw = div.innerText.replace(/\u00a0/g, " ");
+      return;
+    }
+    if (!/^https?:\/\/\S+$/.test(text)) return;
     // Rich pastes (a copied link with its label) are handled by the browser.
     if (event.clipboardData?.types?.includes("text/html")) return;
     event.preventDefault();
@@ -1579,7 +1695,7 @@
             ? `<div class="details-name"><button type="button" class="account-name-link" data-open-account-details data-id="${account.id}">${escapeHtml(account.name)}</button></div>`
             : "";
           // Subdomain shown right below account name as its own row.
-          const subdomainHtml = account.subdomain ? renderNote(account.subdomain) : "";
+          const subdomainHtml = account.subdomain ? renderLink(account.subdomain) : "";
           // CSM/AE/ChatApp grouped together.
           const csmHtml = account.csm_link
             ? `<a href="${escapeHtml(account.csm_link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(account.csm_name || account.csm_link)}</a>`
@@ -1587,7 +1703,7 @@
           const aeHtml = account.ae_link
             ? `<a href="${escapeHtml(account.ae_link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(account.ae_name || account.ae_link)}</a>`
             : (account.ae_name ? escapeHtml(account.ae_name) : "Not set");
-          const chatappHtml = account.chatapp_channel ? renderNote(account.chatapp_channel) : "";
+          const chatappHtml = account.chatapp_channel ? renderLink(account.chatapp_channel) : "";
           accountInfoHtml = `
             ${nameLink}
             ${subdomainHtml ? `<div class="details-row"><dt>Subdomain</dt><dd>${subdomainHtml}</dd></div>` : ""}
@@ -1951,7 +2067,7 @@
     return `
       <div class="case-note" data-note-id="${n.id}">
         <div class="case-note-header">
-          <span class="case-note-text" data-raw-note="${escapeAttr(n.note)}" title="Click to edit">${renderNote(n.note)}</span>
+          <div class="case-note-text" data-raw-note="${escapeAttr(n.note)}" title="Click to edit">${renderNote(n.note)}</div>
           <span class="case-note-time">${escapeHtml(created)}</span>
           <button class="button ghost tiny danger case-note-delete" data-delete-note title="Delete note" aria-label="Delete note">🗑️</button>
         </div>
@@ -1968,7 +2084,7 @@
     return `
       <div class="case-note" data-note-id="${n.id}">
         <div class="case-note-header">
-          <span class="case-note-text" data-raw-note="${escapeAttr(n.note)}">${renderNote(n.note)}</span>
+          <div class="case-note-text" data-raw-note="${escapeAttr(n.note)}">${renderNote(n.note)}</div>
           <span class="case-note-time">${escapeHtml(created)}</span>
           <button class="button ghost tiny danger case-note-delete" data-delete-note title="Delete note" aria-label="Delete note">🗑️</button>
         </div>
@@ -1983,6 +2099,7 @@
 
     // Click note text → enter edit mode
     notesList?.addEventListener("click", (event) => {
+      if (event.target.closest("a")) return;
       const textSpan = event.target.closest(".case-note-text");
       if (!textSpan) return;
       const noteEl = textSpan.closest(".case-note");
@@ -1993,15 +2110,8 @@
       const currentText = textSpan.dataset.rawNote ?? textSpan.textContent;
       editHidden.hidden = false;
       textSpan.hidden = true;
-      editor.innerHTML = currentText.trim() ? renderNote(currentText) : "";
-      editor.focus();
-      // Place caret at end
-      const range = document.createRange();
-      range.selectNodeContents(editor);
-      range.collapse(false);
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
+      editor.dataset.raw = currentText;
+      editMarkdownField(editor);
     });
 
     // Blur editor → save
@@ -2036,6 +2146,8 @@
           textSpan.dataset.rawNote = result.note;
           textSpan.innerHTML = renderNote(result.note);
         }
+        editor.dataset.raw = result.note;
+        finishMarkdownField(editor);
         editHidden.hidden = true;
         if (textSpan) textSpan.hidden = false;
         toast("Note updated");
@@ -2098,8 +2210,13 @@
         }
       }
       noteInput.value = "";
-      const editor = form.querySelector('[contenteditable="true"][data-field="note"]');
-      if (editor) editor.innerHTML = "";
+      const editor = form.querySelector('[data-field="note"][data-rich]');
+      if (editor) {
+        editor.dataset.raw = "";
+        editor.dataset.editing = "1";
+        editor.setAttribute("contenteditable", "true");
+        editor.innerHTML = "";
+      }
       const wrapper = document.getElementById("drawer-case-note-form");
       if (wrapper) wrapper.hidden = true;
       toast("Note added");
