@@ -36,6 +36,7 @@ func (s *Server) listAccounts(w http.ResponseWriter, r *http.Request) {
 		AENames:        queryStrings(r, "ae"),
 		ChurnRisks:     parseChurnFilters(queryStrings(r, "churn")),
 		IncludeDeleted: includeDeleted,
+		AIStaleDays:    queryPositiveInt(r, "ai_stale"),
 	})
 	if err != nil {
 		s.handleDBError(w, err)
@@ -169,6 +170,16 @@ func (s *Server) createAccount(w http.ResponseWriter, r *http.Request) {
 		s.handleDBError(w, err)
 		return
 	}
+	if isAIRequest(r) {
+		if err := s.store.MarkAccountAIUpdated(account.ID); err != nil {
+			s.handleDBError(w, err)
+			return
+		}
+		if account, err = s.store.GetAccount(account.ID, false); err != nil {
+			s.handleDBError(w, err)
+			return
+		}
+	}
 	s.writeJSON(w, http.StatusCreated, account)
 }
 
@@ -294,6 +305,16 @@ func (s *Server) updateAccount(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		s.handleDBError(w, err)
 		return
+	}
+	if isAIRequest(r) {
+		if err := s.store.MarkAccountAIUpdated(id); err != nil {
+			s.handleDBError(w, err)
+			return
+		}
+		if account, err = s.store.GetAccount(id, false); err != nil {
+			s.handleDBError(w, err)
+			return
+		}
 	}
 	s.writeJSON(w, http.StatusOK, account)
 }

@@ -49,6 +49,7 @@ type Account struct {
 	DeletedAt    *string `json:"deleted_at,omitempty"`
 	CreatedAt    string  `json:"created_at"`
 	UpdatedAt    string  `json:"updated_at"`
+	AIUpdatedAt  *string `json:"ai_updated_at,omitempty"`
 	CategoryName string  `json:"category_name"`
 	Tags         []Tag   `json:"tags"`
 	Cases        []Case  `json:"cases"`
@@ -118,6 +119,9 @@ type AccountFilter struct {
 	AENames        []string
 	ChurnRisks     []bool
 	IncludeDeleted bool
+	// AIStaleDays keeps accounts never updated by AI or last updated by AI
+	// more than this many days ago. Zero disables the filter.
+	AIStaleDays int
 }
 
 // placeholders returns a comma-separated list of n SQL bind markers.

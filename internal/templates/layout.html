@@ -135,6 +135,21 @@
               }}checked{{end}}> Not at risk</label>
         </div>
       </details>
+      {{if eq .Nav "accounts"}}
+      <details class="facet-menu" data-facet="ai">
+        <summary class="button ghost small">AI{{if .AIStale}} <span class="facet-count">{{.AIStale}}d</span>{{end}}</summary>
+        <div class="facet-panel" role="group" aria-label="AI updates">
+          <label class="check compact">Last AI update
+            <select name="ai_stale">
+              <option value="">Any time</option>
+              <option value="7" {{if eq .AIStale 7}}selected{{end}}>7+ days ago</option>
+              <option value="30" {{if eq .AIStale 30}}selected{{end}}>30+ days ago</option>
+              <option value="90" {{if eq .AIStale 90}}selected{{end}}>90+ days ago</option>
+            </select>
+          </label>
+        </div>
+      </details>
+      {{end}}
       {{if .Tags}}
       <details class="facet-menu" data-facet="tag">
         <summary class="button ghost small">Tags{{if .TagFilters}} <span class="facet-count">{{len
@@ -171,6 +186,7 @@
     <div class="drawer-header">
       <button type="button" class="button ghost icon" data-close-drawer aria-label="Close account details">←</button>
       <h2 id="drawer-account-title">Account</h2>
+      <span class="ai-marker" id="drawer-account-ai" hidden></span>
       <span class="save-state" role="status" aria-live="polite"></span>
       <div class="drawer-actions" id="drawer-account-actions"></div>
     </div>

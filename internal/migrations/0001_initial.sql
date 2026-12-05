@@ -48,6 +48,7 @@ CREATE TABLE accounts (
     churn_risk BOOL NULL,
     renewal_date TEXT,
     notes TEXT,
+    ai_updated_at TEXT,
     deleted_at TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP

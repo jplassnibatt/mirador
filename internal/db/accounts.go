@@ -9,12 +9,12 @@ import (
 
 func scanAccount(row interface{ Scan(dest ...any) error }) (Account, error) {
 	var a Account
-	var sfdc, subdomain, csmName, csmLink, aeName, aeLink, slackChannel, arr, renewalDate, notes, deleted sql.NullString
+	var sfdc, subdomain, csmName, csmLink, aeName, aeLink, slackChannel, arr, renewalDate, notes, deleted, aiUpdated sql.NullString
 	var churnRisk sql.NullBool
 	err := row.Scan(
 		&a.ID, &a.CategoryID, &a.Name,
 		&sfdc, &subdomain, &csmName, &csmLink, &aeName, &aeLink, &slackChannel, &arr, &churnRisk, &renewalDate, &notes,
-		&deleted, &a.CreatedAt, &a.UpdatedAt, &a.CategoryName,
+		&deleted, &a.CreatedAt, &a.UpdatedAt, &aiUpdated, &a.CategoryName,
 	)
 	if err != nil {
 		return Account{}, err
@@ -31,6 +31,7 @@ func scanAccount(row interface{ Scan(dest ...any) error }) (Account, error) {
 	a.RenewalDate = stringValue(renewalDate)
 	a.Notes = stringValue(notes)
 	a.DeletedAt = nullString(deleted)
+	a.AIUpdatedAt = nullString(aiUpdated)
 	a.Tags = []Tag{}
 	return a, nil
 }
@@ -39,7 +40,7 @@ func accountSelect() string {
 	return `
 		SELECT a.id, a.category_id, a.name,
 		       a.sfdc, a.subdomain, a.csm_name, a.csm_link, a.ae_name, a.ae_link, a.chatapp_channel, a.arr, a.churn_risk, a.renewal_date, a.notes,
-		       a.deleted_at, a.created_at, a.updated_at, c.name
+		       a.deleted_at, a.created_at, a.updated_at, a.ai_updated_at, c.name
 		FROM accounts a
 		JOIN categories c ON c.id = a.category_id`
 }
@@ -79,6 +80,10 @@ func accountWhere(filter AccountFilter) (string, []any) {
 	if len(filter.ChurnRisks) > 0 {
 		conditions = append(conditions, "a.churn_risk IN ("+placeholders(len(filter.ChurnRisks))+")")
 		args = append(args, anySlice(filter.ChurnRisks)...)
+	}
+	if filter.AIStaleDays > 0 {
+		conditions = append(conditions, "(a.ai_updated_at IS NULL OR a.ai_updated_at < datetime('now', ?))")
+		args = append(args, fmt.Sprintf("-%d days", filter.AIStaleDays))
 	}
 	if len(conditions) == 0 {
 		return "", nil
@@ -273,6 +278,12 @@ func (d *DB) UpdateAccount(id int64, name string, sfdc, subdomain, csmName, csmL
 		return Account{}, err
 	}
 	return d.GetAccount(id, false)
+}
+
+// MarkAccountAIUpdated records that an AI client last wrote the account.
+func (d *DB) MarkAccountAIUpdated(id int64) error {
+	_, err := d.sql.Exec(`UPDATE accounts SET ai_updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL`, id)
+	return err
 }
 
 // SoftDeleteAccount archives an account and cascades the archive to its cases.

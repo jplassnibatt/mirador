@@ -136,7 +136,7 @@ func TestOpenMigratesAndPersists(t *testing.T) {
 		t.Fatalf("categories after reopen = %+v, want one Persisted row", categories)
 	}
 	if rows := countRows(t, reopened, `SELECT COUNT(*) FROM schema_version`); rows != 1 {
-		t.Fatalf("schema_version rows = %d, want 1 (migrations must not rerun)", rows)
+		t.Fatalf("schema_version rows = %d, want 1 (baseline schema)", rows)
 	}
 	if _, err := os.Stat(filepath.Join(filepath.Dir(path), "backups")); !os.IsNotExist(err) {
 		t.Fatalf("fresh database should not create a backup directory, stat error = %v", err)

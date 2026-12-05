@@ -1017,6 +1017,10 @@
 
     ff.addEventListener("change", (event) => {
       if (filterLock) return;
+      if (event.target.matches("select")) {
+        ff.requestSubmit();
+        return;
+      }
       if (event.target.matches("input[type='checkbox']")) {
         const menu = event.target.closest("details.facet-menu");
         if (menu) updateBadge(menu);
@@ -1518,9 +1522,11 @@
     if (!accountDrawer.open) accountDrawer.show();
 
     const titleEl = document.getElementById("drawer-account-title");
+    const aiEl = document.getElementById("drawer-account-ai");
     const actionsEl = document.getElementById("drawer-account-actions");
     const bodyEl = document.getElementById("drawer-account-body");
     titleEl.textContent = "Loading…";
+    aiEl.hidden = true;
 
     // Re-select the account row since innerHTML swap removed the .selected class
     const accountRow = document.querySelector(`[data-account-id="${accountId}"]`);
@@ -1537,6 +1543,9 @@
 
         titleEl.textContent = account.name || "Account";
         titleEl.title = account.name || "Account";
+        aiEl.hidden = !account.ai_updated_at;
+        aiEl.textContent = account.ai_updated_at ? `AI · ${String(account.ai_updated_at).slice(0, 10)}` : "";
+        aiEl.title = account.ai_updated_at ? `Last updated by AI: ${account.ai_updated_at}` : "";
 
         // Update the "Add case" button with the current account ID
         const addCaseBtn = bodyEl.querySelector("[data-add-case-from-panel]");

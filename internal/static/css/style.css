@@ -538,6 +538,12 @@ h3 {
   white-space: nowrap;
   min-width: 0;
 }
+.ai-marker {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .drawer-actions {
   align-items: center;
   display: flex;

@@ -132,6 +132,16 @@ func queryStrings(r *http.Request, name string) []string {
 	return values
 }
 
+// queryPositiveInt returns the param as a positive int, or 0 when absent or
+// invalid.
+func queryPositiveInt(r *http.Request, name string) int {
+	value, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get(name)))
+	if err != nil || value <= 0 {
+		return 0
+	}
+	return value
+}
+
 func queryBool(r *http.Request, name string) bool {
 	switch strings.ToLower(strings.TrimSpace(r.URL.Query().Get(name))) {
 	case "1", "true", "yes", "on":
@@ -241,4 +251,9 @@ func stringOrDefault(value *string, fallback string) string {
 		return fallback
 	}
 	return *value
+}
+
+// isAIRequest reports whether the client identified itself as an AI writer.
+func isAIRequest(r *http.Request) bool {
+	return strings.TrimSpace(r.Header.Get("Mirador-Ai")) != ""
 }

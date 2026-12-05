@@ -26,6 +26,7 @@ type pageData struct {
 	AEOptions        []string
 	Compact          bool
 	ShowDone         bool
+	AIStale          int
 	Status           string
 	Categories       []categoryView
 	DateGroups       []dateGroup
@@ -116,6 +117,7 @@ func (s *Server) baseData(r *http.Request, title, nav string) (pageData, error) 
 		TagFilters: queryIDs(r, "tag"),
 		Search:     strings.TrimSpace(r.URL.Query().Get("q")),
 		ShowDone:   queryBool(r, "show_done"),
+		AIStale:    queryPositiveInt(r, "ai_stale"),
 		Status:     strings.TrimSpace(r.URL.Query().Get("status")),
 	}
 
@@ -259,6 +261,7 @@ func (d pageData) accountFilter() db.AccountFilter {
 		CSMNames:    d.CSMFilters,
 		AENames:     d.AEFilters,
 		ChurnRisks:  d.ChurnFilters,
+		AIStaleDays: d.AIStale,
 	}
 }
 
@@ -278,7 +281,7 @@ func (d pageData) caseFilter() db.CaseFilter {
 // hide empty category groups after filtering.
 func (d pageData) AccountFiltered() bool {
 	return len(d.TagFilters) > 0 || len(d.CategoryFilters) > 0 || d.Search != "" ||
-		len(d.CSMFilters) > 0 || len(d.AEFilters) > 0 || len(d.ChurnFilters) > 0
+		len(d.CSMFilters) > 0 || len(d.AEFilters) > 0 || len(d.ChurnFilters) > 0 || d.AIStale > 0
 }
 
 // caseMatchingFilters returns the labels of the active facet filters that
@@ -500,7 +503,7 @@ func (s *Server) pageAPIDocs(w http.ResponseWriter, r *http.Request) {
 			Title:       "Accounts",
 			Description: "Create, read, update, and archive accounts.",
 			Endpoints: []apiEndpoint{
-				{Method: "GET", Path: "/api/v1/accounts", Params: "?category_id=&tag=&q=&csm=&ae=&churn=&include_deleted=1", Description: "List accounts with their cases (q searches the account name; repeat category_id, tag, csm, or ae to match any value)"},
+				{Method: "GET", Path: "/api/v1/accounts", Params: "?category_id=&tag=&q=&csm=&ae=&churn=&ai_stale=30&include_deleted=1", Description: "List accounts with their cases (q searches the account name; repeat category_id, tag, csm, or ae to match any value; ai_stale=N keeps accounts never updated by AI or last updated by AI more than N days ago)"},
 				{Method: "POST", Path: "/api/v1/accounts", Params: "{category_id, name, sfdc, subdomain, csm_name, csm_link, ae_name, ae_link, chatapp_channel, arr, churn_risk, renewal_date, details, tags}", Required: []string{"category_id", "name"}, Description: "Create an account"},
 				{Method: "GET", Path: "/api/v1/accounts/{id}", Params: "?include_deleted=1", Description: "Get one account (pass include_deleted=1 to read an archived one)"},
 				{Method: "PUT", Path: "/api/v1/accounts/{id}", Params: "{category_id, name, sfdc, subdomain, csm_name, csm_link, ae_name, ae_link, chatapp_channel, arr, churn_risk, renewal_date, details, tags}", Description: "Update an account (all fields optional)"},
