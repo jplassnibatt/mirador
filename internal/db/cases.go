@@ -217,7 +217,7 @@ func (d *DB) DuplicateCase(id int64) (Case, error) {
 		}
 		result, err := tx.Exec(`
 			INSERT INTO cases(account_id, title, ticket, sfdc_case_id, notes, due_date, sort_order)
-			SELECT account_id, title, ticket, sfdc_case_id, notes, due_date, ?
+			SELECT account_id, title, ticket, sfdc_case_id, notes, NULL, ?
 			FROM cases WHERE id = ?`, sortOrder, id)
 		if err != nil {
 			return err

@@ -853,8 +853,8 @@ func TestDuplicateCaseCopiesFieldsWithoutNotes(t *testing.T) {
 		t.Fatal("duplicate reused the source id")
 	}
 	if copied.Title != source.Title || copied.Ticket != source.Ticket ||
-		copied.Details != source.Details || copied.DueDate != source.DueDate {
-		t.Fatalf("duplicate = %+v, want fields from %+v", copied, source)
+		copied.Details != source.Details || copied.DueDate != "" {
+		t.Fatalf("duplicate = %+v, want fields from source with empty due_date", copied)
 	}
 	if copied.Completed {
 		t.Fatal("duplicate should be open, not completed")

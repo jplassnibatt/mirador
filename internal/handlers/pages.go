@@ -535,7 +535,7 @@ func (s *Server) pageAPIDocs(w http.ResponseWriter, r *http.Request) {
 				{Method: "PUT", Path: "/api/v1/cases/{id}", Params: "{title, ticket, details, due_date, completed}", Description: "Update a case (all fields optional)"},
 				{Method: "DELETE", Path: "/api/v1/cases/{id}", Params: "?permanent=1", Description: "Archive or permanently delete a case"},
 				{Method: "POST", Path: "/api/v1/cases/{id}/restore", Description: "Restore an archived case. Also restores the parent account (and its category if needed) so the case becomes visible again."},
-				{Method: "POST", Path: "/api/v1/cases/{id}/duplicate", Description: "Duplicate a case. Copies the title, ticket, details, due date and SFDC case ID; notes are not copied. The copy is open and lands at the end of its due-date section."},
+				{Method: "POST", Path: "/api/v1/cases/{id}/duplicate", Description: "Duplicate a case. Copies the title, ticket, details and SFDC case ID; notes and due date are not copied. The copy is open and lands at the end of its due-date section."},
 				{Method: "PATCH", Path: "/api/v1/cases/{id}/reorder", Params: "{due_date, sort_order, before_id, after_id}", Required: []string{"due_date", "sort_order"}, Description: "Reorder a case within the same due date"},
 				// SFDC Integration
 				{Method: "POST", Path: "/api/v1/cases/{id}/sfdc-internal-post", Params: "{internal_post}", Required: []string{"internal_post"}, Description: "Add an internal post (CaseComment) to the linked SFDC Case. The Case ID comes from the case's SFDC Case ID, a Salesforce Case link in its ticket or details, or the account's SFDC field. Requires sf CLI installed and MIRADOR_SF_TARGET_ORG env var set."},

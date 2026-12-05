@@ -348,37 +348,6 @@
     if (href) window.open(href, "_blank", "noopener,noreferrer");
   });
 
-  // Delete note in case drawer (delegated to drawer-case-notes).
-  const drawerNotesList = document.getElementById("drawer-case-notes");
-  drawerNotesList?.addEventListener("click", (event) => {
-    const deleteBtn = event.target.closest(".case-note-delete");
-    if (!deleteBtn) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const noteEl = deleteBtn.closest(".case-note");
-    if (!noteEl) return;
-    const caseId = document.getElementById("drawer-case-note-form")?.querySelector("form")?.dataset.caseId || "";
-    const noteId = noteEl.dataset.noteId;
-    if (!caseId || !noteId) return;
-    if (!window.confirm("Delete this note?")) return;
-    (async () => {
-      try {
-        await api("DELETE", `/api/v1/cases/${caseId}/notes/${noteId}`);
-        noteEl.remove();
-        if (drawerNotesList.children.length === 0) {
-          drawerNotesList.textContent = "No notes yet.";
-        }
-        const countEl = document.getElementById("drawer-case-notes-count");
-        if (countEl) {
-          countEl.textContent = `Notes (${drawerNotesList.querySelectorAll(".case-note").length})`;
-        }
-        toast("Note deleted");
-      } catch (error) {
-        toast(error.message, true);
-      }
-    })();
-  });
-
   const toastElement = document.getElementById("toast");
   const toastMessage = document.getElementById("toast-message");
   const toastClose = document.getElementById("toast-close");
@@ -854,28 +823,11 @@
     }
   });
 
-  // Reload while keeping the currently open details panel after the reload.
+  // Refresh the current view in place, keeping the open details panel and
+  // scroll position. applyFilter falls back to a real navigation on fetch
+  // failure, so this never leaves the page half-updated.
   function reloadPreservingPanel() {
-    // Save scroll position so the page doesn't jump to the top on reload.
-    const main = document.querySelector("main.container");
-    const scrollState = {
-      path: window.location.pathname + window.location.search,
-      container: main ? main.scrollTop : 0,
-    };
-    try {
-      sessionStorage.setItem("mirador.scroll", JSON.stringify(scrollState));
-    } catch (error) {
-      // Storage can fail in private modes; fall back to the plain reload.
-    }
-
-    try {
-      if (panelView) {
-        sessionStorage.setItem("mirador.panelView", JSON.stringify(panelView));
-      }
-    } catch (error) {
-      // Storage can fail in private modes; fall back to the plain reload.
-    }
-    window.location.reload();
+    applyFilter(window.location.href, window.scrollY);
   }
 
   // Reload after a drag reorder without jumping back to the top of the page.
@@ -936,7 +888,11 @@
       }
 
       await api(method, path, data);
-      closeDialog(form.closest("dialog"));
+      // Inline forms inside the details drawers (e.g. add case) must not
+      // close the drawer they live in: its close event clears panelView and
+      // the view would be lost. Only the standalone edit dialogs close.
+      const hostDialog = form.closest("dialog");
+      if (hostDialog !== accountDrawer && hostDialog !== caseDrawer) closeDialog(hostDialog);
       toast("Saved");
       // When the case was edited from a details panel, refresh that view in
       // place instead of reloading back to the accounts list.
@@ -962,7 +918,7 @@
         return;
       }
 
-      setTimeout(() => window.location.reload(), 180);
+      setTimeout(reloadPreservingPanel, 180);
     } catch (error) {
       toast(error.message, true);
     }
@@ -1135,7 +1091,7 @@
 
       // Save search input value and cursor position before replacement — the
       // element is recreated by innerHTML so its focus and selection are lost.
-      const searchInput = oldFilter.querySelector("input[type='search']");
+      const searchInput = oldFilter ? oldFilter.querySelector("input[type='search']") : null;
       const searchValue = searchInput ? searchInput.value : "";
       const searchStart = searchInput ? searchInput.selectionStart : 0;
       const searchEnd = searchInput ? searchInput.selectionEnd : 0;
@@ -1148,7 +1104,7 @@
 
       // Restore focus, value and cursor position to the search input so the
       // user can keep typing without the cursor jumping.
-      const newSearchInput = oldFilter.querySelector("input[type='search']");
+      const newSearchInput = oldFilter ? oldFilter.querySelector("input[type='search']") : null;
       if (newSearchInput) {
         newSearchInput.value = searchValue;
         newSearchInput.setSelectionRange(searchStart, searchEnd);
@@ -1161,7 +1117,9 @@
       // Strip the temporary `open=` param and push the clean URL.
       const cleanUrl = new URL(url);
       cleanUrl.searchParams.delete("open");
-      history.pushState(null, "", cleanUrl.toString());
+      // A refresh of the current view must not add a back-button entry.
+      const sameUrl = cleanUrl.href === window.location.href;
+      history[sameUrl ? "replaceState" : "pushState"](null, "", cleanUrl.toString());
 
       // Update the page title for client-side navigations so screen readers
       // and browser tabs reflect the current view.
@@ -1218,7 +1176,7 @@
         try {
           const expanded = button.dataset.expanded === "1";
           await api("PUT", `/api/v1/categories/${button.dataset.expandCategory}`, { expanded: !expanded });
-          window.location.reload();
+          reloadPreservingPanel();
         } catch (error) {
           toast(error.message, true);
         }
@@ -1270,23 +1228,60 @@
     try {
       await api("DELETE", button.dataset.delete);
       toast(permanent ? "Tag deleted" : "Archived");
-      window.location.reload();
+      // If this was a case delete (archive), re-render the account's case list
+      // instead of a full reload, whether the case drawer was open or not.
+      if (!permanent && button.dataset.delete.startsWith("/api/v1/cases/")) {
+        // Get accountId from the case row (works from both panel and drawer)
+        const caseRow = button.closest(".case-row");
+        const accountId = caseRow?.dataset.accountId || caseDrawer.dataset.accountId || "";
+        if (caseDrawer.open) {
+          closeDrawer(caseDrawer);
+          // The archived case must not be restored by the in-place refresh;
+          // the close event fires too late to clear panelView in time.
+          panelView = null;
+        }
+        if (accountDrawer.open && accountId) {
+          const showDoneCheckbox = document.querySelector("input[name='show_done'][type='checkbox']");
+          const showDone = showDoneCheckbox ? showDoneCheckbox.checked : false;
+          await renderAccountCases(accountId, showDone);
+          panelView = { type: "account", accountId };
+        } else {
+          // Cases page (e.g. the no-due-date list): no account panel is open,
+          // so refresh the list in place to drop the archived row.
+          reloadPreservingPanel();
+        }
+      } else {
+        // The deleted record may be the one open in a drawer; never try to
+        // restore a panel that no longer exists.
+        if (button.dataset.delete.startsWith("/api/v1/accounts/")) {
+          if (caseDrawer.open) closeDrawer(caseDrawer);
+          if (accountDrawer.open) closeDrawer(accountDrawer);
+          panelView = null;
+        }
+        reloadPreservingPanel();
+      }
     } catch (error) {
       toast(error.message, true);
     }
   });
 
-  // Duplicate a case, keeping its ticket, details, due date and SFDC case.
-  // Notes are not copied. The copy is open and lands at the end of its
-  // due-date section.
+  // Duplicate a case, keeping its ticket, details and SFDC case. Notes and
+  // due date are not copied. The copy is open and lands in the no-date
+  // section.
   document.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-duplicate-case]");
     if (!button) return;
     event.preventDefault();
     try {
-      await api("POST", `/api/v1/cases/${button.dataset.duplicateCase}/duplicate`);
+      const newCase = await api("POST", `/api/v1/cases/${button.dataset.duplicateCase}/duplicate`);
       toast("Case duplicated");
-      reloadPreservingPanel();
+      // Refresh the account's case list and open the new case directly.
+      if (accountDrawer.open) {
+        const showDoneCheckbox = document.querySelector("input[name='show_done'][type='checkbox']");
+        const showDone = showDoneCheckbox ? showDoneCheckbox.checked : false;
+        await renderAccountCases(newCase.account_id, showDone);
+      }
+      openCaseDetails(newCase.id, newCase.account_id, "accounts");
     } catch (error) {
       toast(error.message, true);
     }
@@ -1317,7 +1312,7 @@
       try {
         await api("POST", `/api/v1/cases/${caseId}/sfdc-complete`, {});
         toast("SFDC Case marked as Completed");
-        window.location.reload();
+        reloadPreservingPanel();
       } catch (error) {
         toast(error.message, true);
       }
@@ -1333,7 +1328,7 @@
       try {
         await api("POST", `/api/v1/cases/${caseId}/sfdc-reject`, { reason: reason.trim() });
         toast("SFDC Case rejected; case marked completed");
-        window.location.reload();
+        reloadPreservingPanel();
       } catch (error) {
         toast(error.message, true);
       }
@@ -1341,30 +1336,31 @@
     }
   });
 
-  document.querySelectorAll("[data-purge]").forEach((button) => {
-    button.addEventListener("click", async () => {
+  // Delegated so the archive buttons still work after an in-place refresh.
+  document.addEventListener("click", async (event) => {
+    const purgeButton = event.target.closest("[data-purge]");
+    if (purgeButton) {
       if (!window.confirm("Delete permanently? This cannot be undone.")) return;
       try {
-        await api("DELETE", button.dataset.purge);
+        await api("DELETE", purgeButton.dataset.purge);
         toast("Deleted permanently");
-        window.location.reload();
+        reloadPreservingPanel();
       } catch (error) {
         toast(error.message, true);
       }
-    });
-  });
+      return;
+    }
 
-  document.querySelectorAll("[data-restore-json]").forEach((button) => {
-    button.addEventListener("click", async () => {
-      try {
-        const body = JSON.parse(button.dataset.restoreJson);
-        await api("POST", "/api/v1/archives/restore", body);
-        toast("Restored");
-        window.location.reload();
-      } catch (error) {
-        toast(error.message, true);
-      }
-    });
+    const restoreButton = event.target.closest("[data-restore-json]");
+    if (!restoreButton) return;
+    try {
+      const body = JSON.parse(restoreButton.dataset.restoreJson);
+      await api("POST", "/api/v1/archives/restore", body);
+      toast("Restored");
+      reloadPreservingPanel();
+    } catch (error) {
+      toast(error.message, true);
+    }
   });
 
   // API keys: create a new key.
@@ -1400,7 +1396,7 @@
     try {
       await api("DELETE", `/api/v1/api-keys/${button.dataset.id}`);
       toast("API key revoked");
-      window.location.reload();
+      reloadPreservingPanel();
     } catch (error) {
       toast(error.message, true);
     }
@@ -1419,33 +1415,35 @@
     });
   });
 
-  // Edit dialogs.
-  document.querySelectorAll("[data-edit-category]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const dialog = document.getElementById("category-dialog");
-      const form = dialog.querySelector("form");
-      form.elements.id.value = button.dataset.id;
-      form.elements.name.value = button.dataset.name || "";
-      form.elements.color.value = button.dataset.color || "#6b7280";
-      form.elements.expanded.checked = button.dataset.expanded === "1";
-      dialog.showModal();
-    });
+  // Edit dialogs. Delegated so the buttons keep working after an in-place
+  // <main> refresh replaces their elements.
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-edit-category]");
+    if (!button) return;
+    const dialog = document.getElementById("category-dialog");
+    const form = dialog.querySelector("form");
+    form.elements.id.value = button.dataset.id;
+    form.elements.name.value = button.dataset.name || "";
+    form.elements.color.value = button.dataset.color || "#6b7280";
+    form.elements.expanded.checked = button.dataset.expanded === "1";
+    dialog.showModal();
   });
 
-  document.querySelectorAll("[data-edit-tag]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const dialog = document.getElementById("tag-dialog");
-      const form = dialog.querySelector("form");
-      form.elements.id.value = button.dataset.id;
-      form.elements.name.value = button.dataset.name || "";
-      form.elements.color.value = button.dataset.color || "#6b7280";
-      dialog.showModal();
-    });
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-edit-tag]");
+    if (!button) return;
+    const dialog = document.getElementById("tag-dialog");
+    const form = dialog.querySelector("form");
+    form.elements.id.value = button.dataset.id;
+    form.elements.name.value = button.dataset.name || "";
+    form.elements.color.value = button.dataset.color || "#6b7280";
+    dialog.showModal();
   });
 
-  document.querySelectorAll("[data-edit-account]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const dialog = document.getElementById("account-dialog");
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-edit-account]");
+    if (!button) return;
+    const dialog = document.getElementById("account-dialog");
       const form = dialog.querySelector("form");
       form.elements.id.value = button.dataset.id;
       form.elements.category_id.value = button.dataset.categoryId || "";
@@ -1468,8 +1466,7 @@
       form.querySelectorAll('input[name="tag_ids"]').forEach((checkbox) => {
         checkbox.checked = tagIDs.includes(checkbox.value);
       });
-      dialog.showModal();
-    });
+    dialog.showModal();
   });
 
   // Account details panel (right side): open on account name click.
@@ -1616,6 +1613,10 @@
                           ${t.overdue ? `<span class="badge overdue-badge">⚠ Overdue${overdueDays}</span>` : ""}
                         </div>
                       </div>
+                      <div class="case-actions">
+                        <button class="button ghost tiny" type="button" data-duplicate-case="${t.id}" title="Duplicate case">📄</button>
+                        <button class="button ghost tiny archive" type="button" data-delete="/api/v1/cases/${t.id}" title="Archive case">📦</button>
+                      </div>
                     </li>`;
           }).join("")
             }
@@ -1629,6 +1630,55 @@
         bodyEl.innerHTML = `<p class="muted">Error loading account: ${escapeHtml(error.message)}</p>`;
       }
     })();
+  }
+
+  // Re-render the account's case list without a full page reload.
+  // Returns the fetched cases array (or null on error).
+  async function renderAccountCases(accountId, showDone = false) {
+    const casesList = document.getElementById("drawer-account-cases");
+    if (!casesList) return null;
+    try {
+      const cases = await api("GET", `/api/v1/cases?account_id=${encodeURIComponent(accountId)}${showDone ? "&include_done=1" : ""}`);
+      if (cases && cases.length) {
+        casesList.innerHTML = `
+          <ul class="case-list" data-case-list data-account-id="${accountId}">
+            ${cases.map((t) => {
+              const overdue = t.overdue ? `<span class="badge overdue-badge">⚠ Overdue</span>` : "";
+              const done = t.completed ? `<span class="badge done">done</span>` : "";
+              const overdueDays = t.overdue_days ? ` ${t.overdue_days}d` : "";
+              return `<li class="case-row ${t.completed ? "done" : ""} ${t.overdue ? "overdue" : ""}"
+                        data-case-id="${t.id}"
+                        data-due-date="${t.due_date}"
+                        data-sort-order="${t.sort_order}"
+                        data-account-id="${t.account_id}"
+                        draggable="true">
+                        <span class="drag-handle" title="Drag within the same due date" aria-hidden="true">⋮⋮</span>
+                        <input type="checkbox" class="case-check" data-toggle-case="${t.id}" ${t.completed ? "checked" : ""} aria-label="Mark case complete or incomplete">
+                        <div class="case-main">
+                          <button type="button" class="case-title case-title-link" data-open-case-details data-id="${t.id}" data-account-id="${accountId}" draggable="true">${escapeHtml(t.title)}</button>
+                          <span class="count">${t.notes_count || 0} ${t.notes_count === 1 ? "note" : "notes"}</span>
+                          <div class="case-meta">
+                            <span class="due">${dueLabel(t.due_date)}</span>
+                            ${t.overdue ? `<span class="badge overdue-badge">⚠ Overdue${overdueDays}</span>` : ""}
+                          </div>
+                        </div>
+                        <div class="case-actions">
+                          <button class="button ghost tiny" type="button" data-duplicate-case="${t.id}" title="Duplicate case">📄</button>
+                          <button class="button ghost tiny archive" type="button" data-delete="/api/v1/cases/${t.id}" title="Archive case">📦</button>
+                        </div>
+                      </li>`;
+            }).join("")}
+          </ul>
+        `;
+      } else {
+        casesList.innerHTML = '<p class="muted empty-inline">No cases.</p>';
+      }
+      setupCaseDrag(casesList);
+      return cases;
+    } catch (error) {
+      casesList.innerHTML = `<p class="muted">Error loading cases: ${escapeHtml(error.message)}</p>`;
+      return null;
+    }
   }
 
   // openCaseDetails replaces the account details in the right split pane with
@@ -1686,15 +1736,24 @@
 
         // Fill the always-editable case fields from the case record.
         caseRecord = caseData;
-        bodyEl.querySelector('[data-case-field="title"]').value = caseData.title || "";
-        bodyEl.querySelector('[data-case-field="due_date"]').value = caseData.due_date || "";
-        bodyEl.querySelector('[data-case-field="completed"]').checked = Boolean(caseData.completed);
-        setRichField(bodyEl.querySelector('[data-case-field="ticket"]'), caseData.ticket);
-        setRichField(bodyEl.querySelector('[data-case-field="details"]'), caseData.details);
-        document.getElementById("drawer-case-note-form").querySelector("form").dataset.caseId = caseData.id;
+        const titleInput = bodyEl.querySelector('[data-case-field="title"]');
+        const dueDateInput = bodyEl.querySelector('[data-case-field="due_date"]');
+        const completedInput = bodyEl.querySelector('[data-case-field="completed"]');
+        const ticketInput = bodyEl.querySelector('[data-case-field="ticket"]');
+        const detailsInput = bodyEl.querySelector('[data-case-field="details"]');
+        if (!titleInput || !dueDateInput || !completedInput || !ticketInput || !detailsInput) {
+          throw new Error("Case form fields not found in drawer");
+        }
+        titleInput.value = caseData.title || "";
+        dueDateInput.value = caseData.due_date || "";
+        completedInput.checked = Boolean(caseData.completed);
+        setRichField(ticketInput, caseData.ticket);
+        setRichField(detailsInput, caseData.details);
+        document.getElementById("drawer-case-note-form").dataset.caseId = caseData.id;
+        document.getElementById("drawer-case-notes").dataset.caseId = caseData.id;
 
-        // Read-only notes and account info.
-        document.getElementById("drawer-case-notes-count").textContent = `Notes (${Array.isArray(notes) ? notes.length : 0})`;
+        const countEl = document.getElementById("drawer-case-notes-count");
+        countEl.textContent = `Notes (${Array.isArray(notes) ? notes.length : 0})`;
         document.getElementById("drawer-case-notes").innerHTML = notesHtml;
 
         let accountInfoHtml = "";
@@ -1873,13 +1932,16 @@
     openCaseDetails(caseId, accountId, "cases");
   }
 
-  document.querySelectorAll("[data-open-case-details]").forEach((button) => {
+  // Delegated so case rows rendered by an in-place refresh still open.
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-open-case-details]");
+    if (!button) return;
     if (button.closest("#account-drawer, #case-drawer")) return;
-    button.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      toggleCaseDetails(button.dataset.id, button.dataset.accountId);
-    });
+    event.preventDefault();
+    // The case-row click handler below also opens this case; stop it from
+    // toggling the drawer a second time (open then immediately closed).
+    event.stopImmediatePropagation();
+    toggleCaseDetails(button.dataset.id, button.dataset.accountId);
   });
 
   // Clicking anywhere else on a due-date case row opens the same details.
@@ -2071,8 +2133,19 @@
     openCaseEditDialog(button);
   });
 
+  // Note timestamps come from the server as UTC "YYYY-MM-DD HH:MM:SS".
+  // Show them in local time as DD-MM-YYYY, HH:MM:SS (24h).
+  function formatNoteTimestamp(value) {
+    if (!value) return "";
+    const date = new Date(value.replace(" ", "T") + "Z");
+    if (Number.isNaN(date.getTime())) return value;
+    const pad = (n) => String(n).padStart(2, "0");
+    return pad(date.getDate()) + "-" + pad(date.getMonth() + 1) + "-" + date.getFullYear() +
+      ", " + pad(date.getHours()) + ":" + pad(date.getMinutes()) + ":" + pad(date.getSeconds());
+  }
+
   function renderCaseNote(n) {
-    const created = n.created_at ? new Date(n.created_at.replace(" ", "T") + "Z").toLocaleString() : "";
+    const created = formatNoteTimestamp(n.created_at);
     return `
       <div class="case-note" data-note-id="${n.id}">
         <div class="case-note-header">
@@ -2089,25 +2162,15 @@
   // Notes inside the case details panel are read-only; adding a note uses the
   // panel's own inline form. Delete via hover button.
   function renderPanelNote(n) {
-    const created = n.created_at ? new Date(n.created_at.replace(" ", "T") + "Z").toLocaleString() : "";
-    return `
-      <div class="case-note" data-note-id="${n.id}">
-        <div class="case-note-header">
-          <div class="case-note-text" data-raw-note="${escapeAttr(n.note)}">${renderNote(n.note)}</div>
-          <span class="case-note-time">${escapeHtml(created)}</span>
-          <button class="button ghost tiny danger case-note-delete" data-delete-note title="Delete note" aria-label="Delete note">🗑️</button>
-        </div>
-      </div>`;
+    return renderCaseNote(n);
   }
 
-  // Live-edit notes in the case edit dialog: click text to edit, blur to save.
-  // Delete via hover button.
-  const caseDialog = document.getElementById("case-dialog");
-  if (caseDialog) {
-    const notesList = caseDialog.querySelector("#case-notes-list");
+  // Live-edit notes: click the text to edit, blur to save. Delete via hover
+  // button. Shared by the case edit dialog and the case details drawer.
+  function wireEditableNoteList(notesList) {
+    if (!notesList) return;
 
-    // Click note text → enter edit mode
-    notesList?.addEventListener("click", (event) => {
+    notesList.addEventListener("click", (event) => {
       if (event.target.closest("a")) return;
       const textSpan = event.target.closest(".case-note-text");
       if (!textSpan) return;
@@ -2123,28 +2186,23 @@
       editMarkdownField(editor);
     });
 
-    // Blur editor → save
-    notesList?.addEventListener("focusout", async (event) => {
+    notesList.addEventListener("focusout", async (event) => {
       const editor = event.target.closest(".case-note-editor");
       if (!editor) return;
       const noteEl = editor.closest(".case-note");
       if (!noteEl) return;
-      const notesListEl = noteEl.closest("#case-notes-list");
-      if (!notesListEl) return;
-      const caseId = notesListEl.dataset.caseId || "";
+      const caseId = notesList.dataset.caseId || "";
       const noteId = noteEl.dataset.noteId;
       const textSpan = noteEl.querySelector(".case-note-text");
       const editHidden = noteEl.querySelector(".case-note-edit-hidden");
 
       const note = serializeRichField(editor).trim();
       if (!note) {
-        // Empty note - cancel edit, restore view
         editHidden.hidden = true;
         if (textSpan) textSpan.hidden = false;
         return;
       }
       if (textSpan && textSpan.dataset.rawNote === note) {
-        // No change
         editHidden.hidden = true;
         if (textSpan) textSpan.hidden = false;
         return;
@@ -2166,25 +2224,28 @@
       }
     });
 
-    // Delete note
-    notesList?.addEventListener("click", (event) => {
+    notesList.addEventListener("click", (event) => {
       const deleteBtn = event.target.closest(".case-note-delete");
       if (!deleteBtn) return;
       event.preventDefault();
       event.stopPropagation();
       const noteEl = deleteBtn.closest(".case-note");
       if (!noteEl) return;
-      const notesListEl = noteEl.closest("#case-notes-list");
-      if (!notesListEl) return;
-      const caseId = notesListEl.dataset.caseId || "";
+      const caseId = notesList.dataset.caseId || "";
       const noteId = noteEl.dataset.noteId;
       if (!window.confirm("Delete this note?")) return;
       (async () => {
         try {
           await api("DELETE", `/api/v1/cases/${caseId}/notes/${noteId}`);
           noteEl.remove();
-          if (notesListEl.children.length === 0) {
-            notesListEl.textContent = "No notes yet.";
+          if (notesList.children.length === 0) {
+            notesList.textContent = "No notes yet.";
+          }
+          if (notesList.id === "drawer-case-notes") {
+            const countEl = document.getElementById("drawer-case-notes-count");
+            if (countEl) {
+              countEl.textContent = `Notes (${notesList.querySelectorAll(".case-note").length})`;
+            }
           }
           toast("Note deleted");
         } catch (error) {
@@ -2194,19 +2255,19 @@
     });
   }
 
+  wireEditableNoteList(document.getElementById("case-notes-list"));
+  wireEditableNoteList(document.getElementById("drawer-case-notes"));
+
   // Add a note from the case details panel. Delegated because the form is
   // rendered with the case details.
-  document.addEventListener("submit", async (event) => {
-    const form = event.target.closest("#drawer-case-note-form form");
-    if (!form) return;
-    event.preventDefault();
-    syncAllUrlFields(form);
-    const caseId = form.dataset.caseId;
-    const noteInput = form.elements.note;
-    const note = noteInput.value.trim();
+  document.addEventListener("focusout", async (event) => {
+    const editor = event.target.closest("#drawer-case-note-form [data-field='note'][data-rich]");
+    if (!editor) return;
+    const wrapper = document.getElementById("drawer-case-note-form");
+    if (!wrapper || wrapper.hidden) return;
+    const caseId = wrapper.dataset.caseId;
+    const note = serializeRichField(editor).trim();
     if (!note || !caseId) return;
-    const submitBtn = form.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.disabled = true;
     try {
       const result = await api("POST", `/api/v1/cases/${caseId}/notes`, { note });
       const notesList = document.getElementById("drawer-case-notes");
@@ -2218,21 +2279,13 @@
           countEl.textContent = `Notes (${notesList.querySelectorAll(".case-note").length})`;
         }
       }
-      noteInput.value = "";
-      const editor = form.querySelector('[data-field="note"][data-rich]');
-      if (editor) {
-        editor.dataset.raw = "";
-        editor.dataset.editing = "1";
-        editor.setAttribute("contenteditable", "true");
-        editor.innerHTML = "";
-      }
-      const wrapper = document.getElementById("drawer-case-note-form");
-      if (wrapper) wrapper.hidden = true;
+      editor.dataset.raw = "";
+      editor.dataset.editing = "1";
+      editor.innerHTML = "";
+      wrapper.hidden = true;
       toast("Note added");
     } catch (error) {
       toast(error.message, true);
-    } finally {
-      if (submitBtn) submitBtn.disabled = false;
     }
   });
 
@@ -2303,7 +2356,7 @@
       if (!response.ok) throw new Error(result?.error || `Import failed (${response.status})`);
       toast(`Imported ${result.categories} categories, ${result.tags} tags, ${result.accounts} accounts, ${result.cases} cases`);
       closeDialog(document.getElementById("import-dialog"));
-      setTimeout(() => window.location.reload(), 900);
+      setTimeout(reloadPreservingPanel, 900);
     } catch (error) {
       toast(error.message, true);
     }
