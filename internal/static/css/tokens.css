@@ -1,0 +1,192 @@
+:root {
+  /* Color - Background */
+  --bg: var(--color-background-primary);
+  --panel: var(--color-background-secondary);
+  --panel-2: var(--color-background-tertiary);
+
+  /* Color - Text */
+  --text: var(--color-text-primary);
+  --muted: var(--color-text-secondary);
+  --faint: var(--color-text-tertiary);
+
+  /* Color - Border */
+  --border: var(--color-border-default);
+  --border-strong: var(--color-border-strong);
+  --ring: var(--color-border-focus);
+
+  /* Color - Accent */
+  --accent: var(--color-accent-default);
+  --accent-hover: var(--color-accent-hover);
+  --accent-soft: var(--color-accent-soft);
+  --accent-text: var(--color-accent-text);
+
+  /* Color - Semantic */
+  --danger: var(--color-semantic-danger);
+  --danger-soft: var(--color-semantic-dangerSoft);
+  --warn: var(--color-semantic-warning);
+  --warn-soft: var(--color-semantic-warningSoft);
+  --ok: var(--color-semantic-success);
+
+  /* Color - Handle */
+  --handle: var(--color-handle);
+
+  /* Spacing */
+  --space-xs: var(--spacing-xs);
+  --space-sm: var(--spacing-sm);
+  --space-md: var(--spacing-md);
+  --space-lg: var(--spacing-lg);
+  --space-xl: var(--spacing-xl);
+
+  /* Radius */
+  --radius: var(--radius-md);
+  --radius-sm: var(--radius-sm);
+  --radius-full: var(--radius-full);
+
+  /* Shadow */
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  /* Motion */
+  --motion-fast: var(--motion-fast);
+  --motion-normal: var(--motion-normal);
+  --motion-slow: var(--motion-slow);
+  --motion-enter: var(--motion-enter);
+  --motion-exit: var(--motion-exit);
+  --motion-easing: var(--motion-easing);
+
+  /* Typography */
+  --font-family: var(--typography-fontFamily);
+  --text-xs: var(--typography-scale-xs);
+  --text-sm: var(--typography-scale-sm);
+  --text-base: var(--typography-scale-base);
+  --text-lg: var(--typography-scale-lg);
+  --text-xl: var(--typography-scale-xl);
+  --text-2xl: var(--typography-scale-2xl);
+  --font-normal: var(--typography-weight-normal);
+  --font-medium: var(--typography-weight-medium);
+  --font-semibold: var(--typography-weight-semibold);
+  --font-bold: var(--typography-weight-bold);
+}
+
+/* Bridge: map design-tokens.json nested structure to flat CSS custom properties */
+/* These are the actual values consumed by style.css */
+:root {
+  --color-background-primary: light-dark(#f4f5f7, #0e1116);
+  --color-background-secondary: light-dark(#ffffff, #161a21);
+  --color-background-tertiary: light-dark(#f8f9fb, #1b2029);
+
+  --color-text-primary: light-dark(#14171c, #e8ebf0);
+  --color-text-secondary: light-dark(#636b78, #9aa3b2);
+  --color-text-tertiary: light-dark(#8f97a3, #6d7685);
+
+  --color-border-default: light-dark(#e3e6eb, #272d38);
+  --color-border-strong: light-dark(#cdd2da, #39414f);
+  --color-border-focus: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+
+  --color-accent-default: light-dark(#05944f, #0e7a4a);
+  --color-accent-hover: light-dark(#047f44, #159a5e);
+  --color-accent-soft: light-dark(#e3f5ea, #10301f);
+  --color-accent-text: light-dark(#05703c, #5fdb9a);
+
+  --color-semantic-danger: light-dark(#c9372c, #f2776c);
+  --color-semantic-dangerSoft: light-dark(#fdeceb, #3a1a18);
+  --color-semantic-warning: light-dark(#8f6a00, #e0bb45);
+  --color-semantic-warningSoft: light-dark(#fbf3d3, #322a0c);
+  --color-semantic-success: light-dark(#05703c, #5fdb9a);
+
+  --color-handle: light-dark(#aab2bf, #6d7685);
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  --radius-md: 12px;
+  --radius-sm: 10px;
+  --radius-full: 999px;
+
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
+  --shadow-md: 0 1px 3px rgb(16 24 40 / 0.05), 0 10px 24px -10px rgb(16 24 40 / 0.16);
+  --shadow-lg: 0 24px 64px -16px rgb(16 24 40 / 0.3);
+
+  --motion-fast: 120ms ease-out;
+  --motion-normal: 160ms ease-out;
+  --motion-slow: 240ms ease-out;
+  --motion-enter: opacity 160ms ease-out, transform 160ms ease-out;
+  --motion-exit: opacity 120ms ease-in, transform 120ms ease-in;
+  --motion-easing: ease-out;
+
+  --typography-fontFamily: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --typography-scale-xs: 0.74rem;
+  --typography-scale-sm: 0.8rem;
+  --typography-scale-base: 0.88rem;
+  --typography-scale-lg: 0.95rem;
+  --typography-scale-xl: 1.05rem;
+  --typography-scale-2xl: 1.15rem;
+  --typography-weight-normal: 400;
+  --typography-weight-medium: 550;
+  --typography-weight-semibold: 600;
+  --typography-weight-bold: 700;
+}
+
+/* Color scheme handling */
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Enforce hidden */
+[hidden] {
+  display: none !important;
+}
+
+/* Font smoothing */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Selection */
+::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* Focus visible baseline */
+*:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Visually hidden utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Modal dialog containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

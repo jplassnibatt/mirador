@@ -1,0 +1,75 @@
+{
+  "color": {
+    "background": {
+      "primary": "light-dark(#f4f5f7, #0e1116)",
+      "secondary": "light-dark(#ffffff, #161a21)",
+      "tertiary": "light-dark(#f8f9fb, #1b2029)"
+    },
+    "text": {
+      "primary": "light-dark(#14171c, #e8ebf0)",
+      "secondary": "light-dark(#636b78, #9aa3b2)",
+      "tertiary": "light-dark(#8f97a3, #6d7685)"
+    },
+    "border": {
+      "default": "light-dark(#e3e6eb, #272d38)",
+      "strong": "light-dark(#cdd2da, #39414f)",
+      "focus": "0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent)"
+    },
+    "accent": {
+      "default": "light-dark(#05944f, #0e7a4a)",
+      "hover": "light-dark(#047f44, #159a5e)",
+      "soft": "light-dark(#e3f5ea, #10301f)",
+      "text": "light-dark(#05703c, #5fdb9a)"
+    },
+    "semantic": {
+      "danger": "light-dark(#c9372c, #f2776c)",
+      "dangerSoft": "light-dark(#fdeceb, #3a1a18)",
+      "warning": "light-dark(#8f6a00, #e0bb45)",
+      "warningSoft": "light-dark(#fbf3d3, #322a0c)",
+      "success": "light-dark(#05703c, #5fdb9a)"
+    },
+    "handle": "light-dark(#aab2bf, #6d7685)"
+  },
+  "spacing": {
+    "xs": "4px",
+    "sm": "8px",
+    "md": "16px",
+    "lg": "24px",
+    "xl": "32px"
+  },
+  "radius": {
+    "sm": "10px",
+    "md": "12px",
+    "full": "999px"
+  },
+  "shadow": {
+    "sm": "0 1px 2px rgb(16 24 40 / 0.06)",
+    "md": "0 1px 3px rgb(16 24 40 / 0.05), 0 10px 24px -10px rgb(16 24 40 / 0.16)",
+    "lg": "0 24px 64px -16px rgb(16 24 40 / 0.3)"
+  },
+  "motion": {
+    "fast": "120ms ease-out",
+    "normal": "160ms ease-out",
+    "slow": "240ms ease-out",
+    "enter": "opacity 160ms ease-out, transform 160ms ease-out",
+    "exit": "opacity 120ms ease-in, transform 120ms ease-in",
+    "easing": "ease-out"
+  },
+  "typography": {
+    "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "scale": {
+      "xs": "0.74rem",
+      "sm": "0.8rem",
+      "base": "0.88rem",
+      "lg": "0.95rem",
+      "xl": "1.05rem",
+      "2xl": "1.15rem"
+    },
+    "weight": {
+      "normal": "400",
+      "medium": "550",
+      "semibold": "600",
+      "bold": "700"
+    }
+  }
+}
