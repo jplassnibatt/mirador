@@ -25,6 +25,7 @@ type pageData struct {
 	CSMOptions       []string
 	AEOptions        []string
 	Compact          bool
+	Terminal       bool
 	ShowDone         bool
 	AIStale          int
 	Status           string
@@ -151,6 +152,11 @@ func (s *Server) baseData(r *http.Request, title, nav string) (pageData, error) 
 	// Compact mode affects the shared layout on every page.
 	if cookie, err := r.Cookie("mirador_compact"); err == nil {
 		data.Compact = queryBoolFromValue(cookie.Value)
+	}
+
+	// Terminal theme affects the shared layout on every page.
+	if cookie, err := r.Cookie("mirador_terminal"); err == nil {
+		data.Terminal = queryBoolFromValue(cookie.Value)
 	}
 
 	// Section counts shown next to page titles. The account count respects the

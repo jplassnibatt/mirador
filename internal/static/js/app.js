@@ -48,6 +48,16 @@
   });
   syncThemeToggle();
 
+  // Theme menu: Corporate / Terminal. Sets the mirador_terminal cookie and
+  // reloads so the server renders the matching body class and active button.
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-set-theme]");
+    if (!button) return;
+    const terminal = button.dataset.setTheme === "terminal";
+    document.cookie = `mirador_terminal=${terminal}; path=/; SameSite=Lax`;
+    window.location.reload();
+  });
+
   // Mobile sidebar drawer
   const sidebarToggle = document.querySelector("[data-sidebar-toggle]");
   const sidebar = document.querySelector(".sidebar");
@@ -2911,6 +2921,65 @@
     btn.addEventListener("click", () => {
       const compact = btn.getAttribute("aria-pressed") !== "true";
       apply(compact);
+    });
+  })();
+
+  // Theme menu: select Corporate or Terminal theme
+  (function setupThemeMenu() {
+    const details = document.querySelector("[data-theme-menu]");
+    if (!details) return;
+    const summary = details.querySelector("summary");
+    const panel = details.querySelector(".facet-panel");
+    if (!summary || !panel) return;
+
+    // Sync theme class from localStorage if present
+    try {
+      const saved = localStorage.getItem("mirador.terminal");
+      if (saved !== null) {
+        const terminal = saved === "true";
+        if (terminal) document.body.classList.add("terminal-theme");
+        else document.body.classList.remove("terminal-theme");
+      }
+    } catch { }
+
+    // Position the dropdown panel to the right of the sidebar button,
+    // using position:fixed so it escapes the sidebar's overflow clipping.
+    function positionPanel() {
+      const rect = summary.getBoundingClientRect();
+      panel.style.position = "fixed";
+      panel.style.left = rect.right + "px";
+      panel.style.top = rect.top + "px";
+      panel.style.width = "auto";
+      panel.style.minWidth = "10rem";
+      panel.style.zIndex = "300";
+    }
+
+    details.addEventListener("toggle", () => {
+      if (details.open) {
+        positionPanel();
+      } else {
+        panel.style.position = "";
+        panel.style.left = "";
+        panel.style.top = "";
+        panel.style.width = "";
+        panel.style.minWidth = "";
+        panel.style.zIndex = "";
+      }
+    });
+
+    details.querySelectorAll("[data-set-theme]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const theme = btn.getAttribute("data-set-theme");
+        const isTerminal = theme === "terminal";
+        if (isTerminal) document.body.classList.add("terminal-theme");
+        else document.body.classList.remove("terminal-theme");
+        try { localStorage.setItem("mirador.terminal", String(isTerminal)); } catch { }
+        try {
+          document.cookie = "mirador_terminal=" + String(isTerminal) + "; path=/; max-age=31536000";
+        } catch { }
+        window.location.reload();
+      });
     });
   })();
 

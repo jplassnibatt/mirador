@@ -1,0 +1,1124 @@
+/* ============================================================
+   MIRADOR — OPERATIONAL THEME COMPONENTS (Mockup A + TypeUI)
+   ============================================================ */
+
+/* ============================================================
+   SIDEBAR — 220px fixed, 32px nav items (dense)
+   ============================================================ */
+.terminal-theme .sidebar {
+  width: var(--sidebar-w);
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+
+.terminal-theme .sidebar-header {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.terminal-theme .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+.terminal-theme .brand-icon { width: auto; height: 26px; flex-shrink: 0; }
+
+.terminal-theme .sidebar-nav {
+  flex: 1;
+  padding: var(--space-2) var(--space-1);
+  overflow-y: auto;
+}
+
+.terminal-theme .sidebar-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  min-height: 32px;
+  transition: background var(--motion-fast), color var(--motion-fast);
+}
+.terminal-theme .sidebar-nav a:hover { background: var(--panel-2); color: var(--text); text-decoration: none; }
+.terminal-theme .sidebar-nav a.active { background: var(--accent-soft); color: var(--accent); }
+.terminal-theme .sidebar-nav a svg { width: 16px; height: 16px; flex-shrink: 0; }
+.terminal-theme .sidebar-nav kbd {
+  margin-left: auto;
+  font-size: 10px;
+  font-family: inherit;
+  color: var(--faint);
+  background: var(--panel-3);
+  padding: 1px 4px;
+  border-radius: var(--radius-sm);
+}
+
+.terminal-theme .sidebar-footer {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.terminal-theme .sidebar-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+.terminal-theme .sidebar-status { font-size: 11px; color: var(--faint); line-height: 1.45; }
+.terminal-theme .sidebar-status strong { color: var(--text); font-weight: 600; }
+.terminal-theme .sidebar-link { font-size: 12px; color: var(--faint); line-height: 1.45; text-decoration: none; }
+.terminal-theme .sidebar-link:hover { color: var(--muted); }
+
+/* ============================================================
+   MAIN LAYOUT
+   ============================================================ */
+.terminal-theme .app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-left: var(--sidebar-w);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.terminal-theme .mobile-bar { display: none; }
+
+/* ============================================================
+   FILTER BAR — ~44px
+   ============================================================ */
+.terminal-theme .filterbar {
+  padding: var(--space-2) var(--space-3);
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  position: sticky;
+  top: 0;
+  z-index: 90;
+}
+
+.terminal-theme .filterbar .muted {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.terminal-theme .filter-search {
+  min-width: 200px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 12px;
+  transition: border var(--motion-fast), box-shadow var(--motion-fast);
+  height: 32px;
+}
+.terminal-theme .filter-search:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+.terminal-theme .filterbar select { max-width: 180px; height: 32px; }
+
+.terminal-theme .facet-menu { position: relative; }
+.terminal-theme .facet-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  list-style: none;
+}
+.terminal-theme .facet-menu > summary::-webkit-details-marker { display: none; }
+.terminal-theme .facet-menu > summary::after {
+  content: "";
+  width: 10px; height: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
+  transition: transform var(--motion-fast);
+}
+.terminal-theme .facet-menu[open] > summary::after { transform: rotate(180deg); }
+
+.terminal-theme .facet-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-2);
+  min-width: 180px;
+  max-height: 280px;
+  overflow: auto;
+  z-index: 200;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.terminal-theme .facet-panel label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); cursor: pointer; padding: 2px 0; }
+.terminal-theme .facet-panel input[type="checkbox"] { accent-color: var(--accent); width: 14px; height: 14px; flex-shrink: 0; }
+.terminal-theme .facet-count { background: var(--accent-soft); color: var(--accent); font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 999px; margin-left: auto; }
+
+/* ============================================================
+   CONTAINER
+   ============================================================ */
+.terminal-theme .container { flex: 1; overflow-y: auto; padding: var(--space-4); }
+
+/* ============================================================
+   PAGE HEAD
+   ============================================================ */
+.terminal-theme .page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+.terminal-theme .page-head h1 { display: inline-flex; align-items: baseline; gap: var(--space-2); font-size: 18px; font-weight: 600; letter-spacing: -0.02em; flex-shrink: 0; margin-bottom: 0; }
+.terminal-theme .page-head .muted { font-size: 12px; margin-top: 2px; }
+
+.terminal-theme .new-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.terminal-theme .new-dropdown { position: relative; }
+.terminal-theme .new-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+  min-width: 140px;
+  box-shadow: var(--shadow-lg);
+  z-index: 25;
+}
+.terminal-theme .menu-item {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: var(--text);
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--motion-fast);
+}
+.terminal-theme .menu-item:hover { background: var(--bg); }
+
+/* ============================================================
+   BUTTON — .btn base + modifiers (TypeUI: 5 states)
+   ============================================================ */
+.terminal-theme .btn {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--motion-fast), border var(--motion-fast), color var(--motion-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+}
+
+.terminal-theme .btn.ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+.terminal-theme .btn.ghost:hover { background: var(--panel-2); border-color: var(--border-strong); color: var(--text); }
+.terminal-theme .btn.primary { background: var(--accent); color: #0d1117; }
+.terminal-theme .btn.primary:hover { background: var(--accent-hover); }
+
+.terminal-theme .btn.tiny { padding: 3px 6px; font-size: 10px; }
+.terminal-theme .btn.icon { width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); }
+.terminal-theme .btn.archive { color: var(--danger); }
+.terminal-theme .btn.archive:hover { background: var(--danger-soft); border-color: var(--danger); }
+
+.terminal-theme .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.terminal-theme .btn:disabled { cursor: not-allowed; opacity: 0.5; pointer-events: none; }
+
+/* ============================================================
+   INPUTS
+   ============================================================ */
+.terminal-theme .filter-search,
+.terminal-theme .drawer-form input,
+.terminal-theme .drawer-form select,
+.terminal-theme .drawer-form .url-field,
+.terminal-theme .dialog input,
+.terminal-theme .dialog select {
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  transition: border var(--motion-fast), box-shadow var(--motion-fast);
+}
+.terminal-theme .filter-search {
+  height: 32px;
+  background: var(--bg);
+  font-size: 12px;
+  padding: 6px 10px;
+}
+.terminal-theme .filter-search:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.terminal-theme .drawer-form input:focus,
+.terminal-theme .drawer-form select:focus,
+.terminal-theme .drawer-form .url-field:focus,
+.terminal-theme .dialog input:focus,
+.terminal-theme .dialog select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.terminal-theme .drawer-form .url-field { min-height: 40px; white-space: pre-wrap; }
+.terminal-theme .url-field:empty::before { content: attr(placeholder); color: var(--faint); }
+
+/* Native select restyle */
+.terminal-theme select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b949e' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 32px;
+}
+.terminal-theme select:focus { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2358a6ff' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+
+/* Checkbox */
+.terminal-theme .input-checkbox { accent-color: var(--accent); width: 14px; height: 14px; }
+
+/* ============================================================
+   TAG CHIP — ::before color dot (TypeUI: color + meaning)
+   ============================================================ */
+.terminal-theme .tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.terminal-theme .tag-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--tag-color, var(--accent)); flex-shrink: 0; }
+.terminal-theme .tag-row { padding: 8px 12px; }
+
+/* ============================================================
+   PILL — Filter mode (TypeUI: 5 states)
+   ============================================================ */
+.terminal-theme .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all var(--motion-fast);
+}
+.terminal-theme .pill input { position: absolute; opacity: 0; }
+.terminal-theme .pill:hover { border-color: var(--border-strong); color: var(--text); }
+.terminal-theme .pill.active,
+.terminal-theme .pill:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+/* ============================================================
+   CATEGORIES & ACCOUNTS
+   ============================================================ */
+.terminal-theme .categories { display: flex; flex-direction: column; gap: 8px; }
+
+.terminal-theme .category { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+
+.terminal-theme .category-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  transition: background var(--motion-fast);
+}
+.terminal-theme .category-head:hover { background: var(--panel-2); }
+
+.terminal-theme .drag-handle { color: var(--faint); cursor: grab; padding: 4px; font-size: 14px; line-height: 1; transition: color var(--motion-fast); }
+.terminal-theme .drag-handle:hover { color: var(--muted); }
+
+.terminal-theme .expand {
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  background: none; border: 0;
+  color: var(--muted); font-size: 14px;
+  cursor: pointer; border-radius: var(--radius-sm);
+  transition: background var(--motion-fast), color var(--motion-fast);
+}
+.terminal-theme .expand:hover { background: var(--panel-2); color: var(--text); }
+
+.terminal-theme .swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+.terminal-theme .category-head h2 { font-size: 13px; font-weight: 600; min-width: 0; }
+
+.terminal-theme .row-actions { display: flex; gap: 4px; }
+
+.terminal-theme .account-list { list-style: none; border-top: 1px solid var(--border); }
+
+.terminal-theme .account-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: background var(--motion-fast);
+  border-left: 2px solid transparent;
+}
+.terminal-theme .account-row:hover { background: var(--panel-2); }
+.terminal-theme .account-row.dragging { border-left-color: var(--accent); background: var(--accent-soft); }
+
+.terminal-theme .account-head { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.terminal-theme .account-title {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.terminal-theme .account-name {
+  font-size: 13px; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: none; border: 0; color: var(--text); padding: 0; cursor: pointer; text-align: left; text-decoration: none;
+  min-width: 0;
+}
+.terminal-theme .account-name:hover { text-decoration: underline; }
+.terminal-theme .account-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.terminal-theme .count { background: var(--panel-2); color: var(--muted); font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.terminal-theme .empty-inline { padding: var(--space-3); text-align: center; color: var(--faint); font-size: 12px; }
+
+/* ============================================================
+   CASES — Date Groups
+   ============================================================ */
+.terminal-theme .filter-mode { display: flex; gap: 6px; }
+
+.terminal-theme .date-groups { display: flex; flex-direction: column; gap: 12px; }
+.terminal-theme .date-group { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+
+.terminal-theme .date-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--border);
+}
+.terminal-theme .date-head h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.terminal-theme .date-head .muted { font-size: 11px; }
+
+.terminal-theme .case-list { list-style: none; }
+
+.terminal-theme .case-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--motion-fast);
+  cursor: pointer;
+}
+.terminal-theme .case-row:last-child { border-bottom: 0; }
+.terminal-theme .case-row:hover { background: var(--panel-2); }
+.terminal-theme .case-row.done { opacity: 0.5; }
+.terminal-theme .case-row.done .case-title { text-decoration: line-through; }
+
+.terminal-theme .case-check { margin-top: 2px; accent-color: var(--ok); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
+.terminal-theme .case-main { flex: 1; min-width: 0; }
+
+.terminal-theme .case-title {
+  font-size: 13px; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: none; border: 0; color: var(--text); padding: 0; cursor: pointer; text-align: left; text-decoration: none;
+}
+.terminal-theme .case-title:hover { text-decoration: underline; }
+
+.terminal-theme .case-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; font-size: 11px; color: var(--muted); }
+.terminal-theme .due { font-variant-numeric: tabular-nums; font-weight: 500; }
+.terminal-theme .crumb { color: var(--faint); font-size: 11px; }
+
+.terminal-theme .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 10px;
+  font-weight: 500;
+}
+.terminal-theme .badge.overdue-badge { background: var(--danger-soft); color: var(--danger); }
+.terminal-theme .badge-done { background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); }
+
+/* ============================================================
+   DRAWER — 520px, transform animation
+   ============================================================ */
+.terminal-theme .drawer {
+  position: fixed;
+  top: 0; right: 0;
+  width: var(--drawer-w);
+  max-width: 100vw;
+  height: 100vh;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  box-shadow: -8px 0 24px rgba(0,0,0,0.4);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform var(--motion-normal);
+}
+.terminal-theme .drawer[open] { transform: translateX(0); }
+/* Closed drawers stay off-screen (display:flex + translateX); without this the
+   box-shadow paints a dark band along the viewport's right edge. */
+.terminal-theme .drawer:not([open]) { box-shadow: none; }
+
+.terminal-theme .drawer-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.terminal-theme .drawer-header h2 { font-size: 14px; font-weight: 600; flex: 1; }
+.terminal-theme .btn.icon { width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; }
+
+.terminal-theme .drawer-body { flex: 1; overflow-y: auto; padding: var(--space-4); }
+
+.terminal-theme .drawer-form { display: flex; flex-direction: column; gap: var(--space-3); }
+.terminal-theme .drawer-form label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); font-weight: 500; }
+
+.terminal-theme .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+
+.terminal-theme .person-field { display: flex; flex-direction: column; gap: 4px; }
+.terminal-theme .person-view { display: flex; align-items: center; gap: 8px; }
+.terminal-theme .person-preview { font-size: 13px; }
+.terminal-theme .person-view .btn { height: 24px; padding: 2px 8px; font-size: 10px; }
+
+.terminal-theme .drawer-section { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.terminal-theme .drawer-section h3 { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: var(--space-2); }
+
+.terminal-theme .panel-cases-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2); }
+.terminal-theme .panel-cases-header h3 { font-size: 13px; font-weight: 600; color: var(--text); }
+
+.terminal-theme .case-notes-list { display: flex; flex-direction: column; gap: 8px; }
+.terminal-theme .case-note { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
+.terminal-theme .case-note-header { display: flex; justify-content: space-between; font-size: 11px; color: var(--faint); margin-bottom: 4px; }
+.terminal-theme .case-note-text { font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+
+.terminal-theme .panel-case-form { margin-top: var(--space-2); }
+
+.terminal-theme .segment {
+  display: flex;
+  gap: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2px;
+}
+.terminal-theme .segment .btn { flex: 1; justify-content: center; border-radius: var(--radius-sm); border: 0; background: transparent; color: var(--muted); }
+.terminal-theme .segment .btn[aria-pressed="true"] { background: var(--accent); color: #0d1117; }
+
+.terminal-theme .segment .button {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+}
+.terminal-theme .segment .button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #0d1117;
+  border-color: var(--accent);
+}
+
+.terminal-theme .ai-marker { display: inline-flex; align-items: center; gap: 4px; background: var(--warn); color: #0d1117; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 999px; }
+
+/* ============================================================
+   DIALOG
+   ============================================================ */
+.terminal-theme .dialog {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  max-width: 480px;
+  padding: 0;
+  box-shadow: var(--shadow-xl);
+}
+.terminal-theme .dialog::backdrop { background: rgba(0,0,0,0.6); }
+.terminal-theme .dialog form { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.terminal-theme .dialog h2 { font-size: 14px; font-weight: 600; }
+.terminal-theme .dialog label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); font-weight: 500; }
+.terminal-theme .dialog input, .terminal-theme .dialog select { font: inherit; font-size: 13px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 10px; }
+.terminal-theme .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.terminal-theme .toast {
+  position: fixed;
+  /* Base sets inset ... 50% (left), which stretched the box to half the
+     viewport. Anchor only to the right so it shrink-wraps its message. */
+  inset: auto 20px 20px auto;
+  background: var(--panel-2);
+  /* Base toast inherits color: var(--panel), which is near-white in light and
+     near-black in dark — unreadable here. Use the theme text color. */
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-lg);
+  z-index: 300;
+  transform: translateX(calc(100% + 20px));
+  transition: transform var(--motion-normal);
+}
+.terminal-theme .toast.show { transform: translateX(0); }
+.terminal-theme .toast.error { background: var(--danger); border-color: var(--danger); color: light-dark(#ffffff, #0d1117); }
+
+/* ============================================================
+   RESPONSIVE — ≤760px
+   ============================================================ */
+@media (max-width: 760px) {
+  .terminal-theme .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 150; transform: translateX(-100%); transition: transform var(--motion-normal); }
+  .terminal-theme .sidebar.open { transform: translateX(0); }
+  .terminal-theme .mobile-bar { display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-3); background: var(--panel); border-bottom: 1px solid var(--border); }
+  .terminal-theme .app-main { margin-left: 0; }
+  .terminal-theme .filterbar { position: sticky; top: 0; z-index: 50; }
+  .terminal-theme .drawer { width: 100vw; }
+  .terminal-theme .page-head { flex-direction: column; align-items: stretch; }
+  .terminal-theme .new-actions { justify-content: flex-end; }
+  .terminal-theme .field-pair { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   TEMPLATE CLASS OVERRIDES — Map existing .button/.check classes to terminal .btn styles
+   ============================================================ */
+
+/* Buttons — .button.ghost.small → .btn.ghost */
+.terminal-theme .button {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--motion-fast), border var(--motion-fast), color var(--motion-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+.terminal-theme .button:hover {
+  background: var(--panel-2);
+  border-color: var(--border-strong);
+}
+.terminal-theme .button.ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--muted);
+}
+.terminal-theme .button.ghost:hover {
+  background: var(--panel-2);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.terminal-theme .button.primary {
+  background: var(--accent);
+  color: #0d1117;
+  border-color: transparent;
+}
+.terminal-theme .button.primary:hover {
+  background: var(--accent-hover);
+}
+.terminal-theme .button.small {
+  padding: 5px 10px;
+  font-size: 11px;
+  min-height: 28px;
+}
+.terminal-theme .button.tiny {
+  padding: 3px 6px;
+  font-size: 10px;
+  min-height: 22px;
+}
+.terminal-theme .button.icon {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+}
+.terminal-theme .button.archive {
+  color: var(--danger);
+}
+.terminal-theme .button.archive:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+.terminal-theme .button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.terminal-theme .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Checkboxes — .check.compact */
+.terminal-theme .check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+.terminal-theme .check.compact {
+  font-size: 11px;
+}
+.terminal-theme .check input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+/* .terminal-theme .drawer-form/.dialog label sets flex-direction: column and
+   outranks label.check, which left a tiny checkbox centered in a huge
+   clickable label. Keep check labels in a row, hugging their control. */
+.terminal-theme .drawer-form label.check,
+.terminal-theme .dialog label.check {
+  flex-direction: row;
+  width: fit-content;
+}
+.terminal-theme .dialog label.check { align-self: flex-start; }
+
+/* Form controls — select, input */
+.terminal-theme .filter-search,
+.terminal-theme .drawer-form input,
+.terminal-theme .drawer-form select,
+.terminal-theme .drawer-form .url-field,
+.terminal-theme .dialog input,
+.terminal-theme .dialog select,
+.terminal-theme select,
+.terminal-theme input[type="text"],
+.terminal-theme input[type="email"],
+.terminal-theme input[type="date"],
+.terminal-theme input[type="search"],
+.terminal-theme textarea {
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  transition: border var(--motion-fast), box-shadow var(--motion-fast);
+}
+.terminal-theme .filter-search {
+  height: 32px;
+  background: var(--bg);
+  font-size: 12px;
+  padding: 6px 10px;
+}
+.terminal-theme .filter-search:focus,
+.terminal-theme .drawer-form input:focus,
+.terminal-theme .drawer-form select:focus,
+.terminal-theme .drawer-form .url-field:focus,
+.terminal-theme .dialog input:focus,
+.terminal-theme .dialog select:focus,
+.terminal-theme select:focus,
+.terminal-theme input:focus,
+.terminal-theme textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.terminal-theme .drawer-form .url-field,
+.terminal-theme .url-field {
+  min-height: 40px;
+  white-space: pre-wrap;
+}
+.terminal-theme .url-field:empty::before {
+  content: attr(placeholder);
+  color: var(--faint);
+}
+
+/* Native select restyle */
+.terminal-theme select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b949e' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 32px;
+}
+.terminal-theme select:focus {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2358a6ff' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Expand button in category-head — remove .icon class styling */
+.terminal-theme .category-head .expand.icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  padding: 0;
+}
+.terminal-theme .category-head .expand.icon:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+/* Tag chip in account-meta — ensure 10px font, 6px gap */
+.terminal-theme .account-meta .tag-chip {
+  font-size: 10px;
+  gap: 4px;
+  padding: 1px 8px;
+}
+.terminal-theme .account-meta .tag-chip::before {
+  width: 6px;
+  height: 6px;
+}
+
+/* Swatch in category-head — 10x10, 2px radius */
+.terminal-theme .category-head .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Dialog — override .dialog classes */
+.terminal-theme .dialog {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  max-width: 480px;
+  padding: 0;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+}
+.terminal-theme .dialog::backdrop {
+  background: rgba(0,0,0,0.6);
+}
+.terminal-theme .dialog form {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.terminal-theme .dialog h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.terminal-theme .dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.terminal-theme .dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+/* Page head count badge */
+.terminal-theme .page-head .count {
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* New dropdown menu */
+.terminal-theme .new-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+  min-width: 140px;
+  box-shadow: var(--shadow-lg);
+  z-index: 25;
+}
+.terminal-theme .menu-item {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: var(--text);
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--motion-fast);
+}
+.terminal-theme .menu-item:hover {
+  background: var(--bg);
+}
+
+/* Facet menu summary — style as .btn.ghost.small */
+.terminal-theme .facet-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--motion-fast), border var(--motion-fast), color var(--motion-fast);
+  min-height: 28px;
+}
+.terminal-theme .facet-menu > summary:hover {
+  background: var(--panel-2);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.terminal-theme .facet-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.terminal-theme .facet-menu > summary::after {
+  content: "";
+  width: 10px; height: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
+  transition: transform var(--motion-fast);
+}
+.terminal-theme .facet-menu[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+/* Facet panel */
+.terminal-theme .facet-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-2);
+  min-width: 180px;
+  max-height: 280px;
+  overflow: auto;
+  z-index: 200;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.terminal-theme .facet-panel label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+  padding: 2px 0;
+}
+.terminal-theme .facet-panel input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.terminal-theme .facet-count {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: auto;
+}
+
+/* Clear button in filterbar */
+.terminal-theme .filterbar a.button.ghost {
+  padding: 5px 10px;
+  font-size: 11px;
+  min-height: 28px;
+}
+
+/* Sidebar footer buttons */
+.terminal-theme .sidebar-footer .button {
+  justify-content: flex-start;
+  width: 100%;
+  font-size: 13px;
+}
+
+/* Theme settings buttons */
+.terminal-theme .theme-settings .button.ghost.small.icon {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+}
+
+/* Theme menu panel - open to the right of sidebar */
+.terminal-theme .sidebar-footer .facet-panel {
+  position: fixed;
+  top: auto;
+  bottom: auto;
+  left: var(--sidebar-w);
+  right: auto;
+  min-width: 10rem;
+  transform: translateY(-50%);
+  margin-top: -1.5rem;
+}
+
+.terminal-theme .facet-panel .tick {
+  color: #0d1117;
+}
+
+/* Terminal theme: Theme summary button selected state (matches Compact selected-state look) */
+.terminal-theme details[data-theme-menu][open] > summary[data-theme-button] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--accent) 35%, white);
+}
+
+/* ============================================================
+   COMPACT OVERRIDES — Terminal theme (4px grid, denser)
+   ============================================================ */
+/* The left panel always keeps its non-compact sizing, in both modes. */
+.terminal-theme.compact .sidebar .button {
+  padding: 5px 10px;
+  min-height: 28px;
+}
+
+/* Theme row must fit the sidebar at the larger panel font size. */
+.terminal-theme .sidebar-footer .theme-settings .button {
+  font-size: 12px;
+  padding: 5px 8px;
+}
+.terminal-theme.compact .account-row {
+  padding: 4px 8px;
+}
+.terminal-theme.compact .case-row {
+  padding: 4px 8px;
+}
+.terminal-theme.compact .category-head {
+  padding: 4px 8px;
+}
+.terminal-theme.compact .date-head {
+  padding: 4px 8px;
+}
+/* Base compact rules set larger h2 sizes than Terminal's non-compact ones
+   (0.9rem / 0.85rem); pin them so compact never grows text. */
+.terminal-theme.compact .date-head h2 { font-size: 12px; }
+.terminal-theme.compact .category-head h2 { font-size: 13px; }
+.terminal-theme.compact .date-group {
+  padding: 4px;
+}
+.terminal-theme.compact .tag-chip {
+  padding: 0 4px;
+  gap: 2px;
+}
+.terminal-theme.compact .tag-chip::before {
+  width: 5px;
+  height: 5px;
+}
+.terminal-theme.compact .count {
+  padding: 1px 4px;
+}
+.terminal-theme.compact .button {
+  padding: 3px 6px;
+  min-height: 22px;
+}
+.terminal-theme.compact .button.tiny {
+  padding: 2px 4px;
+  min-height: 20px;
+}
+.terminal-theme.compact .button.icon {
+  width: 24px;
+  height: 24px;
+}
+.terminal-theme.compact .filter-search {
+  height: 28px;
+  padding: 4px 8px;
+}
+.terminal-theme.compact .facet-menu > summary {
+  padding: 3px 6px;
+  min-height: 24px;
+}
+.terminal-theme.compact .drawer-header {
+  padding: 4px 8px;
+}
+.terminal-theme.compact .drawer-body {
+  padding: 8px;
+}
+.terminal-theme.compact .drawer-form {
+  gap: 8px;
+}
+.terminal-theme.compact .drawer-form label {
+  gap: 2px;
+}
+.terminal-theme.compact .drawer-form input,
+.terminal-theme.compact .drawer-form select,
+.terminal-theme.compact .drawer-form .url-field {
+  padding: 4px 6px;
+}
+.terminal-theme.compact .facet-panel {
+  padding: 4px;
+  gap: 2px;
+}
+.terminal-theme.compact .facet-panel label {
+  padding: 1px 0;
+}
