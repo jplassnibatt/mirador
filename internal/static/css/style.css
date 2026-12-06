@@ -2429,6 +2429,26 @@ body.compact .trash-row {
   padding: 0.2rem 0.45rem;
 }
 
+.toast-undo {
+  background: color-mix(in srgb, var(--text) 15%, transparent);
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0.2rem 0.5rem;
+}
+
+.toast-undo:hover {
+  background: color-mix(in srgb, var(--text) 25%, transparent);
+}
+
+.toast-undo:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .toast-close:hover {
   background: color-mix(in srgb, var(--text) 30%, transparent);
 }

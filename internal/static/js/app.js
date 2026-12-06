@@ -103,7 +103,7 @@
 
   let accountRecord = null;
   let caseRecord = null;
-  async function saveAccountField(field, value) {
+  async function saveAccountField(field, value, { onSuccess } = {}) {
     if (!accountRecord) return;
     const record = accountRecord;
     const accountId = record.id;
@@ -116,6 +116,7 @@
         const stillShown = accountRecord?.id === accountId;
         if (stillShown) accountRecord = updated;
         setSaveState(accountDrawer, "saved");
+        if (onSuccess) onSuccess(updated);
         if (field === "tags") {
           const chips = (updated.tags || [])
             .map((tag) => `<span class="tag-chip" style="--tag-color: ${escapeHtml(tag.color)}">${escapeHtml(tag.name)}</span>`)
@@ -152,7 +153,7 @@
     });
   }
 
-  async function saveCaseField(field, value) {
+  async function saveCaseField(field, value, { onSuccess } = {}) {
     if (!caseRecord) return;
     const record = caseRecord;
     return enqueueSave(caseDrawer, async () => {
@@ -162,6 +163,7 @@
         const stillShown = caseRecord?.id === record.id;
         if (stillShown) caseRecord = updated;
         setSaveState(caseDrawer, "saved");
+        if (onSuccess) onSuccess(updated);
         if (stillShown && field === "title") {
           document.getElementById("drawer-case-title").textContent = updated.title;
           document.querySelectorAll(`.case-row[data-case-id="${updated.id}"] .case-title`).forEach((el) => {
@@ -291,12 +293,24 @@
     const button = event.target.closest("[data-account-churn]");
     if (!button) return;
     const raw = button.dataset.accountChurn;
-    const value = raw === "" ? null : raw === "true";
+    const newValue = raw === "" ? null : raw === "true";
+    const oldValue = accountRecord?.churn_risk ?? null;
     accountDrawer.querySelectorAll("[data-account-churn]").forEach((b) => {
       b.setAttribute("aria-pressed", String(b === button));
     });
-    saveAccountField("churn_risk", value);
-    if (document.querySelector("input[name='churn']:checked")) reloadPreservingPanel();
+    saveAccountField("churn_risk", newValue, {
+      onSuccess: () => {
+        if (document.querySelector("input[name='churn']:checked")) reloadPreservingPanel();
+        toast("Churn updated", false, {
+          undoLabel: "Undo",
+          undoAction: async () => {
+            await saveAccountField("churn_risk", oldValue);
+            toast("Undone");
+            reloadPreservingPanel();
+          },
+        });
+      },
+    });
   });
 
   // Clicking a link inside editable URL fields opens the URL instead of placing
@@ -326,7 +340,22 @@
   caseDrawer.addEventListener("change", (event) => {
     const el = event.target.closest("[data-case-field]");
     if (!el) return;
-    if (el.dataset.caseField === "completed") return saveCaseField("completed", el.checked);
+    if (el.dataset.caseField === "completed") {
+      const newCompleted = el.checked;
+      const oldCompleted = !newCompleted;
+      return saveCaseField("completed", newCompleted, {
+        onSuccess: () => {
+          toast(newCompleted ? "Marked complete" : "Reopened", false, {
+            undoLabel: "Undo",
+            undoAction: async () => {
+              await saveCaseField("completed", oldCompleted);
+              toast("Undone");
+              reloadPreservingPanel();
+            },
+          });
+        },
+      });
+    }
     if (el.dataset.caseField === "due_date") return saveCaseField("due_date", el.value);
   });
 
@@ -360,6 +389,7 @@
 
   const toastElement = document.getElementById("toast");
   const toastMessage = document.getElementById("toast-message");
+  const toastUndo = document.getElementById("toast-undo");
   const toastClose = document.getElementById("toast-close");
   let toastTimer = null;
   let filterLock = false;
@@ -372,7 +402,7 @@
     return document.body;
   }
 
-  function toast(message, isError = false) {
+  function toast(message, isError = false, { undoLabel = "Undo", undoAction } = {}) {
     if (!toastElement || !toastMessage) return;
     toastMessage.textContent = message;
     toastElement.classList.toggle("error", Boolean(isError));
@@ -383,7 +413,33 @@
     const host = toastHost();
     if (toastElement.parentElement !== host) host.appendChild(toastElement);
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastElement.classList.remove("show"), 3600);
+    // Undo toasts stay visible longer so the user has time to click Undo.
+    toastTimer = setTimeout(() => toastElement.classList.remove("show"), undoAction ? 8000 : 3600);
+
+    // Show/hide the undo button and wire its action.
+    if (undoAction && toastUndo) {
+      toastUndo.textContent = undoLabel;
+      toastUndo.style.display = "";
+      const undoClick = async (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        toastElement.classList.remove("show");
+        clearTimeout(toastTimer);
+        try {
+          await undoAction();
+        } catch (err) {
+          toast(err.message, true);
+        }
+      };
+      const newHandler = undoClick;
+      toastUndo.removeEventListener("click", toastUndo._handler);
+      toastUndo.addEventListener("click", newHandler);
+      toastUndo._handler = newHandler;
+    } else if (toastUndo) {
+      toastUndo.style.display = "none";
+      toastUndo.removeEventListener("click", toastUndo._handler);
+      toastUndo._handler = null;
+    }
   }
 
   // Dismiss the toast when the user clicks its close button.
@@ -1210,14 +1266,23 @@
   document.addEventListener("change", async (event) => {
     const checkbox = event.target.closest("[data-toggle-case]");
     if (!checkbox) return;
+    const caseId = checkbox.dataset.toggleCase;
+    const newCompleted = checkbox.checked;
+    const oldCompleted = !newCompleted;
     checkbox.disabled = true;
     try {
-      await api("PUT", `/api/v1/cases/${checkbox.dataset.toggleCase}`, { completed: checkbox.checked });
-      // Reload while keeping the open details panel so the account details
-      // view is not lost when toggling a case from inside the panel.
+      await api("PUT", `/api/v1/cases/${caseId}`, { completed: newCompleted });
       reloadPreservingPanel();
+      toast(newCompleted ? "Marked complete" : "Reopened", false, {
+        undoLabel: "Undo",
+        undoAction: async () => {
+          await api("PUT", `/api/v1/cases/${caseId}`, { completed: oldCompleted });
+          toast("Undone");
+          reloadPreservingPanel();
+        },
+      });
     } catch (error) {
-      checkbox.checked = !checkbox.checked;
+      checkbox.checked = oldCompleted;
       checkbox.disabled = false;
       toast(error.message, true);
     }
@@ -1231,13 +1296,25 @@
     // Tags are deleted permanently; categories, accounts, and cases go to
     // the trash first.
     const permanent = button.dataset.delete.startsWith("/api/v1/tags/");
-    const message = permanent
-      ? "Delete this tag permanently? Accounts using it will lose the tag."
-      : "Archive this item?";
-    if (!window.confirm(message)) return;
+    if (permanent && !window.confirm("Delete this tag permanently? Accounts using it will lose the tag.")) return;
     try {
       await api("DELETE", button.dataset.delete);
-      toast(permanent ? "Tag deleted" : "Archived");
+      // Extract resource type and ID for undo support (cases, accounts, categories).
+      const match = button.dataset.delete.match(/\/api\/v1\/(cases|accounts|categories)\/(\d+)/);
+      const resourceType = match?.[1];
+      const resourceId = match?.[2];
+      if (!permanent && resourceType && resourceId) {
+        toast("Archived", false, {
+          undoLabel: "Undo",
+          undoAction: async () => {
+            await api("POST", `/api/v1/${resourceType}/${resourceId}/restore`, {});
+            toast("Restored");
+            reloadPreservingPanel();
+          },
+        });
+      } else {
+        toast(permanent ? "Tag deleted" : "Archived");
+      }
       // If this was a case delete (archive), re-render the account's case list
       // instead of a full reload, whether the case drawer was open or not.
       if (!permanent && button.dataset.delete.startsWith("/api/v1/cases/")) {

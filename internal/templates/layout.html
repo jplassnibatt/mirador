@@ -68,7 +68,7 @@
         <span>Mirador <strong>{{if ne .Version "dev"}}v{{end}}{{.Version}}</strong></span>
       </div>
       <a class="sidebar-link" href="https://github.com/jplassnibatt/mirador/issues" id="issue-link" target="_blank"
-        rel="noopener noreferrer">Found a bug? Have an issue?<br>Open an issue on GitHub</a>
+        rel="noopener noreferrer">Found a bug? Have an idea?<br>Open an issue on GitHub</a>
       <div class="sidebar-status">
         <span class="muted">Local only · <a href="/health">health</a></span>
         <span class="muted">Today: {{.Today}}</span>
@@ -450,6 +450,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite">
     <span id="toast-message"></span>
+    <button type="button" id="toast-undo" class="toast-undo" aria-label="Undo">Undo</button>
     <button type="button" id="toast-close" class="toast-close" aria-label="Dismiss notification">×</button>
   </div>
   </body>
