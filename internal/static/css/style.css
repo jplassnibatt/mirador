@@ -74,28 +74,25 @@ h1, h2, h3, .page-head h1, .category-head h2, .drawer-header h2,
   font-variant-numeric: tabular-nums;
 }
 
-/* Neutral link/image outlines */
-img,
-.url-field a,
-.case-title-link,
-.account-name-link,
-.details-row a,
-.details-list a,
-.case-note-text a {
-  outline: 1px solid rgba(0, 0, 0, 0.08);
-  outline-offset: -1px;
+/* Neutral link/image outlines — only on :focus-visible, like Terminal theme */
+.url-field a:focus-visible,
+.case-title-link:focus-visible,
+.account-name-link:focus-visible,
+.details-row a:focus-visible,
+.details-list a:focus-visible,
+.case-note-text a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-@media (prefers-color-scheme: dark) {
-  img,
-  .url-field a,
-  .case-title-link,
-  .account-name-link,
-  .details-row a,
-  .details-list a,
-  .case-note-text a {
-    outline-color: rgba(255, 255, 255, 0.1);
-  }
+/* Remove default 1px outline on non-focused links */
+.url-field a:not(:focus-visible),
+.case-title-link:not(:focus-visible),
+.account-name-link:not(:focus-visible),
+.details-row a:not(:focus-visible),
+.details-list a:not(:focus-visible),
+.case-note-text a:not(:focus-visible) {
+  outline: none;
 }
 
 /* Optical icon centering fixes */
@@ -1400,21 +1397,26 @@ body.compact .account-head {
   gap: 0.3rem;
 }
 
-body.compact .date-group {
-  padding: 0.4rem 0.5rem;
-}
-
 body.compact .date-groups {
-  gap: 0.2rem;
+  gap: 0.3rem;
 }
 
-body.compact .date-group h2 {
-  font-size: 0.9rem;
+body.compact .date-group {
+  margin-bottom: 0.1rem;
 }
 
 body.compact .date-head {
-  padding: 0.1rem 0.2rem 0.3rem;
+  padding: 0.3rem 0.5rem;
   gap: 0.4rem;
+}
+
+body.compact .date-head h2 {
+  font-size: 0.85rem;
+}
+
+body.compact .date-case-list {
+  gap: 0.25rem;
+  padding: 0 0.5rem 0.3rem;
 }
 
 body.compact .case-row {
@@ -1568,7 +1570,7 @@ body.compact #drawer-account-cases .case-row .case-title {
   font-size: 0.85rem;
 }
 
-body.compact #drawer-account-cases .case-row .case-check {
+body.compact #drawer-account-cases .case-row .case-check-wrap {
   width: 1rem;
   height: 1rem;
 }
@@ -1756,6 +1758,7 @@ body.compact .trash-row {
 .account-name-link {
   background: none;
   border: 0;
+  border-radius: 0;
   color: var(--accent);
   cursor: pointer;
   display: block;
@@ -1767,6 +1770,8 @@ body.compact .trash-row {
   text-align: left;
   text-decoration: underline;
   text-underline-offset: 2px;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 .account-name-link:hover {
@@ -1814,8 +1819,7 @@ body.compact .trash-row {
 .case-row {
   align-items: flex-start;
   background: var(--panel);
-  border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: 0;
   display: flex;
   gap: 0.5rem;
   padding: 0.45rem 0.5rem;
@@ -1840,6 +1844,10 @@ body.compact .trash-row {
 .case-row.drag-blocked {
   border-color: var(--danger);
   background: var(--danger-soft);
+}
+
+.case-row.done {
+  background: color-mix(in srgb, var(--text) 6%, var(--panel));
 }
 
 .case-row.done .case-title {
@@ -1920,23 +1928,57 @@ body.compact .trash-row {
   opacity: 0.25;
 }
 
-.case-check {
+.case-check-wrap {
   flex: 0 0 auto;
   margin-top: 0.25rem;
-  min-height: 16px;
-  min-width: 16px;
-  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.case-check:hover {
+label.check .case-check-wrap {
+  margin-top: 0;
+}
+
+.case-check-wrap.case-check-empty {
+  border: 0.5px solid var(--border);
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+
+.case-check-wrap:not(.case-check-empty) {
+  border: 0.5px solid var(--border);
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+
+.case-check-wrap.case-check-empty .case-check {
+  opacity: 0;
+}
+
+.case-check-wrap:not(.case-check-empty) .case-check {
+  opacity: 1;
+}
+
+.case-check {
+  width: 12px;
+  height: 12px;
+  display: block;
+  margin: auto;
+}
+
+.case-check-wrap:hover {
   transform: scale(1.05);
 }
 
-.case-check:active {
+.case-check-wrap:active {
   transform: scale(0.96);
 }
 
-.case-check:focus-visible {
+.case-check-wrap:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -1955,7 +1997,7 @@ body.compact .trash-row {
 .case-title-link {
   background: none;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   color: var(--text);
   cursor: pointer;
   font: inherit;
@@ -1965,6 +2007,8 @@ body.compact .trash-row {
   padding: 0;
   text-align: left;
   text-decoration: none;
+  appearance: none;
+  -webkit-appearance: none;
 }
 .case-title-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .case-title-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -2176,18 +2220,14 @@ body.compact .trash-row {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 0.8rem 0.9rem 0.9rem;
-}
-
-.date-group.past {
-  border-color: var(--faint);
+  overflow: visible;
 }
 
 .date-head {
   align-items: baseline;
   display: flex;
-  gap: 0.55rem;
-  padding: 0.15rem 0.2rem 0.4rem;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem;
 }
 
 .date-head h2 {
@@ -2197,7 +2237,11 @@ body.compact .trash-row {
 }
 
 .date-case-list {
-  margin-top: 0.2rem;
+  display: grid;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0 0.75rem 0.8rem;
 }
 
 /* The date section header already shows the due date, so due-date case rows
@@ -2206,7 +2250,7 @@ body.compact .trash-row {
   align-items: center;
 }
 
-.date-case-list .case-check {
+.date-case-list .case-check-wrap {
   margin-top: 0;
 }
 

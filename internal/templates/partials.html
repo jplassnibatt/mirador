@@ -4,8 +4,11 @@
   .Draggable}}draggable="true" {{end}}>
   <span class="drag-handle" title="{{if .Draggable}}Drag within the same due date{{else}}Completed case{{end}}"
     aria-hidden="true">⋮⋮</span>
-  <input type="checkbox" class="case-check" data-toggle-case="{{.Case.ID}}" {{if .Case.Completed}}checked{{end}}
-    aria-label="Mark case complete or incomplete">
+  <span class="case-check-wrap {{if not .Case.Completed}}case-check-empty{{end}}" data-toggle-case="{{.Case.ID}}"
+    aria-label="Mark case complete or incomplete" role="checkbox" tabindex="0"
+    aria-checked="{{if .Case.Completed}}true{{else}}false{{end}}" alt="{{if .Case.Completed}}Completed{{else}}Incomplete{{end}}">
+    <img src="/static/icons/tick.svg" class="case-check">
+  </span>
   <div class="case-main">
     {{if .OpenDetails}}
     <button type="button" class="case-title case-title-link" data-open-case-details data-id="{{.Case.ID}}"

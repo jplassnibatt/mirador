@@ -387,6 +387,51 @@
     if (href) window.open(href, "_blank", "noopener,noreferrer");
   });
 
+  // Click-to-complete for case-check icon inside the case drawer.
+  caseDrawer.addEventListener("click", (event) => {
+    const caseCheck = event.target.closest("[data-case-field=\"completed\"]");
+    if (!caseCheck) return;
+    event.preventDefault();
+    const caseId = caseRecord?.id;
+    if (!caseId) return;
+    const newCompleted = caseCheck.getAttribute("aria-checked") !== "true";
+    const oldCompleted = !newCompleted;
+    saveCaseField("completed", newCompleted, {
+      onSuccess: () => {
+        caseCheck.setAttribute("aria-checked", newCompleted);
+        caseCheck.setAttribute("alt", newCompleted ? "Completed" : "Incomplete");
+        caseCheck.classList.toggle("case-check-empty", !newCompleted);
+        toast(newCompleted ? "Marked complete" : "Reopened", false, {
+          undoLabel: "Undo",
+          undoAction: async () => {
+            await saveCaseField("completed", oldCompleted);
+            toast("Undone");
+            reloadPreservingPanel();
+          },
+        });
+      },
+    });
+  });
+
+  // Click-to-toggle Show done from the header tick icon.
+  document.addEventListener("click", (event) => {
+    const showDone = event.target.closest("[data-toggle-show-done]");
+    if (!showDone) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const newDone = showDone.getAttribute("aria-checked") !== "true";
+    const url = new URL(window.location.href);
+    if (newDone) {
+      url.searchParams.set("show_done", "1");
+    } else {
+      url.searchParams.delete("show_done");
+    }
+    showDone.setAttribute("aria-checked", newDone);
+    showDone.classList.toggle("case-check-empty", !newDone);
+    saveScroll();
+    applyFilter(url.toString(), window.scrollY);
+  });
+
   const toastElement = document.getElementById("toast");
   const toastMessage = document.getElementById("toast-message");
   const toastUndo = document.getElementById("toast-undo");
@@ -1263,11 +1308,11 @@
 
   // Complete/uncomplete. Delegated so cases rendered later (e.g. inside the
   // account details panel) work too.
-  document.addEventListener("change", async (event) => {
+  document.addEventListener("click", async (event) => {
     const checkbox = event.target.closest("[data-toggle-case]");
     if (!checkbox) return;
     const caseId = checkbox.dataset.toggleCase;
-    const newCompleted = checkbox.checked;
+    const newCompleted = checkbox.getAttribute("aria-checked") !== "true";
     const oldCompleted = !newCompleted;
     checkbox.disabled = true;
     try {
@@ -1282,7 +1327,7 @@
         },
       });
     } catch (error) {
-      checkbox.checked = oldCompleted;
+      checkbox.setAttribute("aria-checked", oldCompleted);
       checkbox.disabled = false;
       toast(error.message, true);
     }
@@ -1691,7 +1736,9 @@
                       data-account-id="${t.account_id}"
                       draggable="true">
                       <span class="drag-handle" title="Drag within the same due date" aria-hidden="true">⋮⋮</span>
-                      <input type="checkbox" class="case-check" data-toggle-case="${t.id}" ${t.completed ? "checked" : ""} aria-label="Mark case complete or incomplete">
+                      <span class="case-check-wrap ${t.completed ? "" : "case-check-empty"}" data-toggle-case="${t.id}" aria-label="Mark case complete or incomplete" role="checkbox" tabindex="0" aria-checked="${t.completed}" alt="${t.completed ? "Completed" : "Incomplete"}">
+  <img src="/static/icons/tick.svg" class="case-check">
+</span>
                       <div class="case-main">
                         <button type="button" class="case-title case-title-link" data-open-case-details data-id="${t.id}" data-account-id="${account.id}" draggable="true">${escapeHtml(t.title)}</button>
                         <span class="count">${t.notes_count || 0} ${t.notes_count === 1 ? "note" : "notes"}</span>
@@ -1740,7 +1787,9 @@
                         data-account-id="${t.account_id}"
                         draggable="true">
                         <span class="drag-handle" title="Drag within the same due date" aria-hidden="true">⋮⋮</span>
-                        <input type="checkbox" class="case-check" data-toggle-case="${t.id}" ${t.completed ? "checked" : ""} aria-label="Mark case complete or incomplete">
+                        <span class="case-check-wrap ${t.completed ? "" : "case-check-empty"}" data-toggle-case="${t.id}" aria-label="Mark case complete or incomplete" role="checkbox" tabindex="0" aria-checked="${t.completed}" alt="${t.completed ? "Completed" : "Incomplete"}">
+  <img src="/static/icons/tick.svg" class="case-check">
+</span>
                         <div class="case-main">
                           <button type="button" class="case-title case-title-link" data-open-case-details data-id="${t.id}" data-account-id="${accountId}" draggable="true">${escapeHtml(t.title)}</button>
                           <span class="count">${t.notes_count || 0} ${t.notes_count === 1 ? "note" : "notes"}</span>
@@ -1833,7 +1882,9 @@
         }
         titleInput.value = caseData.title || "";
         dueDateInput.value = caseData.due_date || "";
-        completedInput.checked = Boolean(caseData.completed);
+        completedInput.setAttribute("aria-checked", Boolean(caseData.completed));
+        completedInput.setAttribute("alt", caseData.completed ? "Completed" : "Incomplete");
+        completedInput.classList.toggle("case-check-empty", !caseData.completed);
         setRichField(ticketInput, caseData.ticket);
         setRichField(detailsInput, caseData.details);
         document.getElementById("drawer-case-note-form").dataset.caseId = caseData.id;
