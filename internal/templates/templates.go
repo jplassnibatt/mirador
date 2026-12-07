@@ -19,6 +19,7 @@ var FS embed.FS
 var pages = []string{
 	"index.html",
 	"cases_due_date.html",
+	"calendar.html",
 	"tags.html",
 	"archive.html",
 	"api.html",

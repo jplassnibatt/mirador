@@ -43,6 +43,7 @@ func New(store *db.DB, templates map[string]*template.Template, logger *slog.Log
 	mux.HandleFunc("GET /{$}", s.pageIndex)
 	mux.HandleFunc("GET /cases", s.pageCases)
 	mux.HandleFunc("GET /completed", s.pageCompleted)
+	mux.HandleFunc("GET /calendar", s.pageCalendar)
 	mux.HandleFunc("GET /tags", s.pageTags)
 	mux.HandleFunc("GET /archive", s.pageTrash)
 	mux.HandleFunc("GET /api", s.pageAPIKeys)

@@ -25,12 +25,13 @@ type pageData struct {
 	CSMOptions       []string
 	AEOptions        []string
 	Compact          bool
-	Terminal       bool
+	Terminal         bool
 	ShowDone         bool
 	AIStale          int
 	Status           string
 	Categories       []categoryView
 	DateGroups       []dateGroup
+	Calendar         calendarView
 	Trash            trashView
 	APIKeys          []db.APIKey
 	APISections      []apiSection

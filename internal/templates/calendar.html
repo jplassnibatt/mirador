@@ -1,0 +1,62 @@
+{{define "content"}}
+<section class="page-head">
+  <div>
+    <h1>Calendar <span class="count">{{.Calendar.CaseCount}}</span></h1>
+    <div class="calendar-toolbar">
+      <div class="segment" role="group" aria-label="Calendar view">
+        <a class="button ghost small {{if eq .Calendar.View "month"}}active{{end}}" href="{{.Calendar.MonthURL}}"
+          {{if eq .Calendar.View "month"}}aria-current="page"{{end}}>Month</a>
+        <a class="button ghost small {{if eq .Calendar.View "week"}}active{{end}}" href="{{.Calendar.WeekURL}}"
+          {{if eq .Calendar.View "week"}}aria-current="page"{{end}}>Week</a>
+      </div>
+      <a class="button ghost small" href="{{.Calendar.PrevURL}}" aria-label="Previous {{.Calendar.View}}">←</a>
+      <a class="button ghost small" href="{{.Calendar.TodayURL}}">Today</a>
+      <a class="button ghost small" href="{{.Calendar.NextURL}}" aria-label="Next {{.Calendar.View}}">→</a>
+      <span class="calendar-label">{{.Calendar.Label}}</span>
+      <label class="check compact">
+        <span class="case-check-wrap {{if not .ShowDone}}case-check-empty{{end}}" data-toggle-show-done
+          aria-label="Show completed cases" role="checkbox" tabindex="0"
+          aria-checked="{{if .ShowDone}}true{{else}}false{{end}}">
+          <img src="/static/icons/tick.svg" class="case-check">
+        </span>
+        Show done</label>
+    </div>
+  </div>
+</section>
+
+<div class="calendar-wrap">
+  <table class="calendar {{.Calendar.View}}">
+    <caption class="visually-hidden">{{.Calendar.Label}}</caption>
+    <thead>
+      <tr>
+        {{range .Calendar.Weekdays}}<th scope="col">{{.}}</th>{{end}}
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Calendar.Weeks}}
+      <tr>
+        {{range .Days}}
+        <td class="cal-day{{if not .InMonth}} out{{end}}{{if .IsWeekend}} weekend{{end}}{{if .IsToday}} today{{end}}{{if .IsPast}} past{{end}}">
+          <div class="cal-day-inner">
+            <div class="cal-day-head">
+              <span class="cal-day-num">{{.Day}}</span>
+              {{if .IsToday}}<span class="cal-today">Today</span>{{end}}
+            </div>
+            <ul class="cal-cases">
+              {{range .Cases}}
+              <li>
+                <button type="button" class="cal-case{{if .Overdue}} overdue{{end}}{{if .Completed}} done{{end}}" data-open-case-details
+                  data-id="{{.ID}}" data-account-id="{{.AccountID}}"
+                  title="{{.Title}} — {{.AccountName}}">{{.Title}}<span class="visually-hidden"> — {{.AccountName}}{{if .Overdue}}, overdue{{end}}</span></button>
+              </li>
+              {{end}}
+            </ul>
+          </div>
+        </td>
+        {{end}}
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}
