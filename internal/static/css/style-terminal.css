@@ -1049,6 +1049,13 @@
   font-size: 12px;
   padding: 5px 8px;
 }
+/* Compact toggle stays small in Terminal too. */
+.terminal-theme .theme-settings .button[data-toggle-compact] {
+  flex: 0 0 auto;
+  width: auto;
+  font-size: 11px;
+  padding: 2px 6px;
+}
 .terminal-theme.compact .account-row {
   padding: 4px 8px;
 }

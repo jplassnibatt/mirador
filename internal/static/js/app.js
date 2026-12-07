@@ -345,6 +345,7 @@
       const oldCompleted = !newCompleted;
       return saveCaseField("completed", newCompleted, {
         onSuccess: () => {
+          if (newCompleted) celebrateCompletion(el);
           toast(newCompleted ? "Marked complete" : "Reopened", false, {
             undoLabel: "Undo",
             undoAction: async () => {
@@ -401,6 +402,7 @@
         caseCheck.setAttribute("aria-checked", newCompleted);
         caseCheck.setAttribute("alt", newCompleted ? "Completed" : "Incomplete");
         caseCheck.classList.toggle("case-check-empty", !newCompleted);
+        if (newCompleted) celebrateCompletion(caseCheck);
         toast(newCompleted ? "Marked complete" : "Reopened", false, {
           undoLabel: "Undo",
           undoAction: async () => {
@@ -1310,6 +1312,102 @@
   }
   syncDetailsAria();
 
+  // Celebration can be turned off from the sidebar (localStorage, on by default).
+  function celebrationDisabled() {
+    try {
+      return localStorage.getItem("mirador.confetti") === "false";
+    } catch {
+      return false;
+    }
+  }
+
+  // Burst of beer glasses and confetti when a case gets completed.
+  // Decoration only: pointer-events off, aria-hidden, skipped under reduced
+  // motion, and removed as soon as the last particle lands.
+  function celebrateCompletion(anchor) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (celebrationDisabled()) return;
+    const rect = anchor.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const layer = document.createElement("div");
+    layer.setAttribute("aria-hidden", "true");
+    Object.assign(layer.style, {
+      position: "fixed",
+      inset: "0",
+      overflow: "hidden",
+      pointerEvents: "none",
+      zIndex: "9999",
+    });
+    document.body.append(layer);
+
+    const colors = ["#f5a623", "#ff5d73", "#4cc9f0", "#7ee787", "#c792ea", "#ffd166"];
+    const flights = [];
+    const fly = (el, spread, duration) => {
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * spread;
+      const distance = 150 + Math.random() * 280;
+      const dx = Math.cos(angle) * distance;
+      // Extra downward travel gives the pieces a gravity arc.
+      const dy = Math.sin(angle) * distance + 160 + Math.random() * 120;
+      const rotate = (Math.random() - 0.5) * 1080;
+      flights.push(
+        el.animate(
+          [
+            { transform: "translate(-50%, -50%) scale(.4) rotate(0deg)", opacity: 0 },
+            {
+              transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${dy * 0.45}px)) scale(1) rotate(${rotate * 0.45}deg)`,
+              opacity: 1,
+              offset: 0.25,
+            },
+            {
+              transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1) rotate(${rotate}deg)`,
+              opacity: 0,
+            },
+          ],
+          {
+            duration,
+            delay: Math.random() * 260,
+            easing: "cubic-bezier(.18,.72,.32,1)",
+            fill: "both",
+          }
+        ).finished
+      );
+    };
+
+    for (let i = 0; i < 56; i += 1) {
+      const piece = document.createElement("span");
+      const size = 7 + Math.random() * 9;
+      Object.assign(piece.style, {
+        position: "absolute",
+        left: `${x}px`,
+        top: `${y}px`,
+        width: `${size}px`,
+        height: `${size * (Math.random() < 0.5 ? 1 : 1.8)}px`,
+        background: colors[i % colors.length],
+        borderRadius: Math.random() < 0.3 ? "50%" : "1px",
+        willChange: "transform, opacity",
+      });
+      layer.append(piece);
+      fly(piece, Math.PI * 1.9, 1600 + Math.random() * 1100);
+    }
+    for (let i = 0; i < 30; i += 1) {
+      const glass = document.createElement("span");
+      glass.textContent = Math.random() < 0.75 ? "🍻" : "🍺";
+      Object.assign(glass.style, {
+        position: "absolute",
+        left: `${x}px`,
+        top: `${y}px`,
+        fontSize: `${28 + Math.random() * 26}px`,
+        lineHeight: "1",
+        willChange: "transform, opacity",
+      });
+      layer.append(glass);
+      fly(glass, Math.PI * 1.5, 1800 + Math.random() * 900);
+    }
+
+    Promise.allSettled(flights).then(() => layer.remove());
+  }
+
   // Complete/uncomplete. Delegated so cases rendered later (e.g. inside the
   // account details panel) work too.
   document.addEventListener("click", async (event) => {
@@ -1321,6 +1419,7 @@
     checkbox.disabled = true;
     try {
       await api("PUT", `/api/v1/cases/${caseId}`, { completed: newCompleted });
+      if (newCompleted) celebrateCompletion(checkbox);
       reloadPreservingPanel();
       toast(newCompleted ? "Marked complete" : "Reopened", false, {
         undoLabel: "Undo",
@@ -3036,6 +3135,29 @@
   // Re-initialize the splitter after filter swaps replace <main> innerHTML,
   // which detaches the old split elements and inserts new ones from the server.
   window.reinitSplitter = setupSplitter;
+
+  // Celebration toggle next to the theme controls. Purely client-side, so
+  // localStorage is enough; off is opt-in and survives reloads.
+  (function setupCelebration() {
+    const btn = document.querySelector("[data-toggle-confetti]");
+    if (!btn) return;
+    const apply = (enabled) => {
+      btn.setAttribute("aria-pressed", String(enabled));
+      btn.setAttribute(
+        "aria-label",
+        enabled ? "Disable celebration animation" : "Enable celebration animation"
+      );
+      try {
+        localStorage.setItem("mirador.confetti", String(enabled));
+      } catch {
+        // Storage can fail in private modes; the toggle still works for this load.
+      }
+    };
+    apply(!celebrationDisabled());
+    btn.addEventListener("click", () => {
+      apply(btn.getAttribute("aria-pressed") !== "true");
+    });
+  })();
 
   // Compact view for the account list. Stored in localStorage and a cookie so
   // the server can render it on the initial page load.
