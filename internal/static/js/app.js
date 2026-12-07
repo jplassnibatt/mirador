@@ -577,12 +577,16 @@
   // markdown-style [text](url) pattern so users can store a display name with
   // the link, for example "[Google](https://www.google.com/?hl=es)". A plain
   // URL renders as <a href="url">url</a>. Non-URL text is shown as-is.
+  // If a markdown link is followed by additional text (e.g. "[name](url) (archived)"),
+  // the link portion is rendered as a clickable link and the trailing text is appended.
   function renderLink(value) {
     const s = String(value).trim();
     if (!s) return "—";
-    const m = s.match(/^\[([^\]]*)\]\(([^)]*)\)$/);
+    // Match markdown link at start, optionally followed by whitespace and trailing text
+    const m = s.match(/^\[([^\]]*)\]\(([^)]*)\)(\s+(.*))?$/);
     if (m) {
-      return `<a href="${escapeHtml(m[2])}" target="_blank" rel="noopener noreferrer">${escapeHtml(m[1])}</a>`;
+      const linkHtml = `<a href="${escapeHtml(m[2])}" target="_blank" rel="noopener noreferrer">${escapeHtml(m[1])}</a>`;
+      return m[4] ? `${linkHtml} ${escapeHtml(m[4])}` : linkHtml;
     }
     if (!s.startsWith("http://") && !s.startsWith("https://")) {
       return escapeHtml(s);
