@@ -2158,6 +2158,17 @@
     closeDrawer(button.closest("dialog"));
   });
 
+  // Drawers are non-modal so the page stays clickable while they are open.
+  // Clicking outside retracts them — unless the click lands on an account row
+  // or a case title link that switches the drawer's contents instead.
+  document.addEventListener("click", (event) => {
+    if (!accountDrawer.open && !caseDrawer.open) return;
+    if (event.target.closest("#account-drawer, #case-drawer")) return;
+    if (event.target.closest(".account-row, [data-open-case-details]")) return;
+    closeDrawer(caseDrawer);
+    closeDrawer(accountDrawer);
+  });
+
   // Mirrors the account row selection: the case whose details are open gets a
   // .selected highlight in the Due date list (including after a drag reload).
   function selectCaseRow(caseId) {
