@@ -2246,6 +2246,16 @@ label.check .case-check-wrap {
   overflow: visible;
 }
 
+.date-group.drag-over {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.date-group.drag-blocked {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
 .date-head {
   align-items: baseline;
   display: flex;
@@ -2852,6 +2862,15 @@ label.check .case-check-wrap {
 .cal-case:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+.cal-case.cal-dragging {
+  opacity: 0.45;
+}
+
+.cal-day.cal-drop {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 @media (max-width: 760px) {

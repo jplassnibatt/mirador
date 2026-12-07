@@ -36,7 +36,8 @@
       {{range .Calendar.Weeks}}
       <tr>
         {{range .Days}}
-        <td class="cal-day{{if not .InMonth}} out{{end}}{{if .IsWeekend}} weekend{{end}}{{if .IsToday}} today{{end}}{{if .IsPast}} past{{end}}">
+        <td class="cal-day{{if not .InMonth}} out{{end}}{{if .IsWeekend}} weekend{{end}}{{if .IsToday}} today{{end}}{{if .IsPast}} past{{end}}"
+          data-date="{{.Date}}">
           <div class="cal-day-inner">
             <div class="cal-day-head">
               <span class="cal-day-num">{{.Day}}</span>
@@ -46,7 +47,8 @@
               {{range .Cases}}
               <li>
                 <button type="button" class="cal-case{{if .Overdue}} overdue{{end}}{{if .Completed}} done{{end}}" data-open-case-details
-                  data-id="{{.ID}}" data-account-id="{{.AccountID}}"
+                  data-id="{{.ID}}" data-account-id="{{.AccountID}}" draggable="true"
+                  data-due-date="{{.DueDate}}" data-sort-order="{{.SortOrder}}"
                   title="{{.Title}} — {{.AccountName}}">{{.Title}}<span class="visually-hidden"> — {{.AccountName}}{{if .Overdue}}, overdue{{end}}</span></button>
               </li>
               {{end}}

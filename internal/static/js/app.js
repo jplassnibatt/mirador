@@ -1843,7 +1843,7 @@
                       data-sort-order="${t.sort_order}"
                       data-account-id="${t.account_id}"
                       draggable="true">
-                      <span class="drag-handle" title="Drag within the same due date" aria-hidden="true">⋮⋮</span>
+                      <span class="drag-handle" title="Drag to reorder or move to another day" aria-hidden="true">⋮⋮</span>
                       <span class="case-check-wrap ${t.completed ? "" : "case-check-empty"}" data-toggle-case="${t.id}" aria-label="Mark case complete or incomplete" role="checkbox" tabindex="0" aria-checked="${t.completed}" alt="${t.completed ? "Completed" : "Incomplete"}">
   <img src="/static/icons/tick.svg" class="case-check">
 </span>
@@ -1894,7 +1894,7 @@
                         data-sort-order="${t.sort_order}"
                         data-account-id="${t.account_id}"
                         draggable="true">
-                        <span class="drag-handle" title="Drag within the same due date" aria-hidden="true">⋮⋮</span>
+                        <span class="drag-handle" title="Drag to reorder or move to another day" aria-hidden="true">⋮⋮</span>
                         <span class="case-check-wrap ${t.completed ? "" : "case-check-empty"}" data-toggle-case="${t.id}" aria-label="Mark case complete or incomplete" role="checkbox" tabindex="0" aria-checked="${t.completed}" alt="${t.completed ? "Completed" : "Incomplete"}">
   <img src="/static/icons/tick.svg" class="case-check">
 </span>
@@ -2628,8 +2628,9 @@
     a.click();
   });
 
-  // Drag-and-drop: same due date only. Cross-date drops are blocked with a
-  // visible marker and an explanation; rescheduling uses the edit dialog.
+  // Drag-and-drop for case rows: reorder inside a day, or drop on another day
+  // to reschedule. Both are server calls; a date change is a PUT then an
+  // optional reorder, exactly like the calendar.
   let dragState = null;
 
   function clearDragClasses() {
@@ -2641,27 +2642,17 @@
   function canDropOn(element) {
     if (!dragState) return false;
     const container = element.closest("[data-case-list]");
-    // The flat due-date list is date-scoped, so rows from different accounts
-    // in the same date section can be reordered. Only an account-scoped list
-    // (data-account-id on the list) restricts drops to that account.
-    const dueDate = element.dataset.dueDate || element.dataset.date || container?.dataset.date;
-    if (dueDate && dueDate !== dragState.dueDate) {
-      return false;
-    }
+    // A case may change day, but not account: an account-scoped list
+    // (data-account-id on the list) only accepts its own rows.
     const accountID = container?.dataset.accountId;
     if (accountID && dragState.accountId && accountID !== dragState.accountId) {
       return false;
     }
+    // Dropping a dated case on the "No due date" section would clear its
+    // date; that stays a deliberate edit in the case drawer.
+    const group = element.closest(".date-group");
+    if (group && !group.dataset.date && dragState.dueDate) return false;
     return true;
-  }
-
-  // The account details panel lists one account's cases across several dates.
-  // Cross-date drops there are not a supported move, so block them silently;
-  // the red target highlight already gives the feedback. On the Due date page
-  // keep the hint, where rescheduling by drag is a plausible mistake.
-  function notifyCrossDateBlocked(element) {
-    if (element.closest("#account-drawer")) return;
-    toast("Cross-date drag is blocked. Open the case and edit its due date to reschedule.", true);
   }
 
   // Binds drag-and-drop for case lists. Called once for the server-rendered
@@ -2705,7 +2696,6 @@
         event.stopPropagation();
         const target = row;
         if (!canDropOn(target)) {
-          notifyCrossDateBlocked(target);
           clearDragClasses();
           return;
         }
@@ -2734,7 +2724,6 @@
         event.preventDefault();
         event.stopPropagation();
         if (!canDropOn(list)) {
-          notifyCrossDateBlocked(list);
           clearDragClasses();
           return;
         }
@@ -2747,7 +2736,7 @@
         if (!dragState) return;
         event.preventDefault();
         clearDragClasses();
-        if (group.dataset.date === dragState.dueDate) {
+        if (canDropOn(group)) {
           group.classList.add("drag-over");
           event.dataTransfer.dropEffect = "move";
         } else {
@@ -2761,8 +2750,7 @@
       group.addEventListener("drop", async (event) => {
         if (!dragState) return;
         event.preventDefault();
-        if (group.dataset.date !== dragState.dueDate) {
-          notifyCrossDateBlocked(group);
+        if (!canDropOn(group)) {
           clearDragClasses();
           return;
         }
@@ -2774,15 +2762,110 @@
 
   setupCaseDrag(document);
 
+  // Calendar: drag a case chip onto another day to reschedule it, or onto a
+  // spot inside a day to re-order it. Delegated, so the handler survives the
+  // <main> swap that follows a drop. The case drawer's due-date field stays
+  // the non-drag way to move a case (WCAG 2.5.7).
+  (function setupCalendarDrag() {
+    let calDrag = null;
+
+    const clearCalDrop = () => {
+      document.querySelectorAll(".cal-day.cal-drop").forEach((cell) => cell.classList.remove("cal-drop"));
+    };
+
+    document.addEventListener("dragstart", (event) => {
+      const chip = event.target.closest?.(".cal-case");
+      if (!chip) return;
+      calDrag = { id: chip.dataset.id, dueDate: chip.dataset.dueDate, element: chip };
+      chip.classList.add("cal-dragging");
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", chip.dataset.id);
+    });
+
+    document.addEventListener("dragend", (event) => {
+      const chip = event.target.closest?.(".cal-case");
+      if (chip) chip.classList.remove("cal-dragging");
+      clearCalDrop();
+      calDrag = null;
+    });
+
+    document.addEventListener("dragover", (event) => {
+      if (!calDrag) return;
+      const cell = event.target.closest?.(".cal-day");
+      if (!cell) return;
+      event.preventDefault();
+      clearCalDrop();
+      cell.classList.add("cal-drop");
+      event.dataTransfer.dropEffect = "move";
+    });
+
+    document.addEventListener("drop", async (event) => {
+      if (!calDrag) return;
+      const cell = event.target.closest?.(".cal-day");
+      if (!cell) return;
+      event.preventDefault();
+      const drag = calDrag;
+      clearCalDrop();
+      await dropOnCalendarDay(cell, drag, event.clientY);
+    });
+
+    // Sort order for a slot: midway between its neighbours, or one step past
+    // the edge of the day. Null means "leave it where the server put it".
+    function orderForSlot(chips, insertAt) {
+      const prev = insertAt > 0 ? chips[insertAt - 1] : null;
+      const next = insertAt < chips.length ? chips[insertAt] : null;
+      const prevOrder = prev ? Number.parseFloat(prev.dataset.sortOrder) : null;
+      const nextOrder = next ? Number.parseFloat(next.dataset.sortOrder) : null;
+      if (prevOrder !== null && nextOrder !== null) return (prevOrder + nextOrder) / 2;
+      if (prevOrder !== null) return prevOrder + 1;
+      if (nextOrder !== null) return nextOrder - 1;
+      return null;
+    }
+
+    async function dropOnCalendarDay(cell, drag, clientY) {
+      const date = cell.dataset.date;
+      if (!date) return;
+      const chips = Array.from(cell.querySelectorAll(".cal-case")).filter((chip) => chip !== drag.element);
+      let insertAt = chips.length;
+      for (let i = 0; i < chips.length; i += 1) {
+        const rect = chips[i].getBoundingClientRect();
+        if (clientY < rect.top + rect.height / 2) {
+          insertAt = i;
+          break;
+        }
+      }
+      const order = orderForSlot(chips, insertAt);
+      try {
+        if (date !== drag.dueDate) {
+          await api("PUT", `/api/v1/cases/${drag.id}`, { due_date: date });
+        }
+        // Dropping past the last chip of a new day needs no extra call: the
+        // date update already appended it at the end of that day.
+        if (order !== null) {
+          await api("PATCH", `/api/v1/cases/${drag.id}/reorder`, { due_date: date, sort_order: order });
+        }
+        reloadPreservingPanel();
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+  })();
+
   async function dropIntoList(list, clientY, targetRow) {
     if (!list || !dragState) return;
     // Snapshot the drag state: dragend fires while the reorder request is in
     // flight and clears the global, which would break the in-place move below.
     const drag = dragState;
     if (targetRow === drag.element) return;
+    // Where the case would land: the target row's date, else the list's date
+    // (date-grouped Cases page). A nested list without its own date keeps the
+    // dragged date, so only real dropzones cause a reschedule.
+    const targetDate = targetRow
+      ? (targetRow.dataset.dueDate || drag.dueDate)
+      : (list.dataset.date ?? drag.dueDate);
     const sameDateRows = Array.from(list.querySelectorAll('.case-row[draggable="true"]')).filter((row) => {
       if (row === drag.element) return false;
-      if (row.dataset.dueDate !== drag.dueDate) return false;
+      if (row.dataset.dueDate !== targetDate) return false;
       if (list.dataset.accountId && row.dataset.accountId !== drag.accountId) return false;
       return true;
     });
@@ -2821,12 +2904,26 @@
       order = 0;
     }
 
+    const dateChanged = targetDate !== drag.dueDate;
     try {
-      await api("PATCH", `/api/v1/cases/${drag.id}/reorder`, {
-        due_date: drag.dueDate,
-        sort_order: order,
-      });
+      // A date change appends the case to the end of the new day, so the
+      // reorder below is only needed to place it among existing rows.
+      if (dateChanged) {
+        await api("PUT", `/api/v1/cases/${drag.id}`, { due_date: targetDate });
+      }
+      if (!(dateChanged && sameDateRows.length === 0)) {
+        await api("PATCH", `/api/v1/cases/${drag.id}/reorder`, {
+          due_date: targetDate,
+          sort_order: order,
+        });
+      }
       clearDragClasses();
+      if (dateChanged) {
+        // The case left one date group and joined another: repaint so both
+        // headers, counts and rows come from the server.
+        reloadPreservingPanel();
+        return;
+      }
       // Reorder in place: no reload, so the panel, selection and scroll stay
       // exactly where they are. The new sort_order keeps later drags in this
       // page consistent with the order the server just stored.

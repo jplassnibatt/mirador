@@ -64,6 +64,33 @@ func TestCalendarViewDefaultsToWeekAndPersists(t *testing.T) {
 
 const calendarViewCookieForTest = "mirador_calendar_view"
 
+// Drag-and-drop rescheduling reads these attributes: the day cell is the
+// dropzone, the chip carries its current date and order.
+func TestCalendarCasesAreDraggable(t *testing.T) {
+	api, _ := newTestAPI(t)
+	seed := seedAPI(t, api)
+	createJSON[db.Case](t, api, "/api/v1/cases", map[string]any{
+		"account_id": seed.account.ID,
+		"title":      "Draggable widget",
+		"due_date":   "2030-06-04",
+	})
+
+	status, body := api.page("/calendar?view=week&date=2030-06-04")
+	if status != http.StatusOK {
+		t.Fatalf("GET /calendar status = %d, want 200", status)
+	}
+	for _, want := range []string{
+		`data-date="2030-06-04"`,
+		`draggable="true"`,
+		`data-due-date="2030-06-04"`,
+		`data-sort-order="`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("calendar markup missing %s", want)
+		}
+	}
+}
+
 func TestCalendarShowDoneToggle(t *testing.T) {
 	api, _ := newTestAPI(t)
 	seed := seedAPI(t, api)

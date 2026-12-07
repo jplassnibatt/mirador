@@ -2,7 +2,7 @@
 <li class="case-row {{if .Case.Completed}}done{{end}} {{if .Case.Overdue}}overdue{{end}}" data-case-id="{{.Case.ID}}"
   data-due-date="{{.Case.DueDate}}" data-sort-order="{{.Case.SortOrder}}" data-account-id="{{.Case.AccountID}}" {{if
   .Draggable}}draggable="true" {{end}}>
-  <span class="drag-handle" title="{{if .Draggable}}Drag within the same due date{{else}}Completed case{{end}}"
+  <span class="drag-handle" title="{{if .Draggable}}Drag to reorder or move to another day{{else}}Completed case{{end}}"
     aria-hidden="true">⋮⋮</span>
   <span class="case-check-wrap {{if not .Case.Completed}}case-check-empty{{end}}" data-toggle-case="{{.Case.ID}}"
     aria-label="Mark case complete or incomplete" role="checkbox" tabindex="0"
