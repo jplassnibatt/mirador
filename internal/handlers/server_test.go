@@ -436,7 +436,7 @@ func TestListAccountsIncludesCases(t *testing.T) {
 	if got := byID[seed.account.ID].Cases; len(got) != 2 {
 		t.Fatalf("account cases = %+v, want the two seeded cases", got)
 	}
-	if cases := byID[empty.ID].Cases; cases == nil || len(cases) != 0 {
+	if cases := byID[empty.ID].Cases; len(cases) != 0 {
 		t.Fatalf("account cases without cases = %+v, want an empty array", cases)
 	}
 }

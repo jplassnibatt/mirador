@@ -52,7 +52,7 @@ type Account struct {
 	AIUpdatedAt  *string `json:"ai_updated_at,omitempty"`
 	CategoryName string  `json:"category_name"`
 	Tags         []Tag   `json:"tags"`
-	Cases        []Case  `json:"cases"`
+	Cases        []Case  `json:"cases,omitempty"`
 }
 
 // Case is a single to-do item belonging to an account.

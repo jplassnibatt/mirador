@@ -1356,7 +1356,12 @@
         toast("Archived", false, {
           undoLabel: "Undo",
           undoAction: async () => {
-            await api("POST", `/api/v1/${resourceType}/${resourceId}/restore`, {});
+            // Undoing an archive restores children too, matching the archive
+            // cascade (accounts + cases; categories + accounts + cases).
+            const withChildren = (resourceType === "accounts" || resourceType === "categories")
+              ? "?with_children=1"
+              : "";
+            await api("POST", `/api/v1/${resourceType}/${resourceId}/restore${withChildren}`, {});
             toast("Restored");
             reloadPreservingPanel();
           },
