@@ -90,7 +90,7 @@
     {{if or (eq .Nav "accounts") (eq .Nav "cases")}}
     <form class="tagbar filterbar" method="get" action="{{.Path}}" data-filter-form>
       <span class="muted">Filter</span>
-      <input class="filter-search" type="search" name="q" value="{{.Search}}" placeholder='{{if eq .Nav "accounts"}}Search account name{{else}}Search cases or accounts{{end}}' aria-label='{{if eq .Nav "accounts"}}Search account name{{else}}Search cases or accounts{{end}}'>
+      <input class="filter-search" type="search" name="q" value="{{.Search}}" autocomplete="off" placeholder='{{if eq .Nav "accounts"}}Search account name{{else}}Search cases or accounts{{end}}' aria-label='{{if eq .Nav "accounts"}}Search account name{{else}}Search cases or accounts{{end}}'>
       {{if eq .Nav "accounts"}}
       <label class="check compact">
         <span class="case-check-wrap {{if not .ShowDone}}case-check-empty{{end}}" data-toggle-show-done aria-label="Show completed cases" role="checkbox" tabindex="0" aria-checked="{{if .ShowDone}}true{{else}}false{{end}}">

@@ -1208,7 +1208,10 @@
 
       // Save search input value and cursor position before replacement — the
       // element is recreated by innerHTML so its focus and selection are lost.
+      // Only restore the focus when the user was actually typing there: grabbing
+      // focus for every facet click pops the browser's autocomplete history.
       const searchInput = oldFilter ? oldFilter.querySelector("input[type='search']") : null;
+      const searchHadFocus = searchInput !== null && document.activeElement === searchInput;
       const searchValue = searchInput ? searchInput.value : "";
       const searchStart = searchInput ? searchInput.selectionStart : 0;
       const searchEnd = searchInput ? searchInput.selectionEnd : 0;
@@ -1219,13 +1222,16 @@
       if (newFilter && oldFilter) oldFilter.innerHTML = newFilter.innerHTML;
       if (newMain && oldMain) oldMain.innerHTML = newMain.innerHTML;
 
-      // Restore focus, value and cursor position to the search input so the
-      // user can keep typing without the cursor jumping.
+      // Restore value and, only if it was there before, focus and cursor
+      // position — so typing into the search keeps working, but clicking a
+      // filter no longer jumps the cursor into the search box.
       const newSearchInput = oldFilter ? oldFilter.querySelector("input[type='search']") : null;
       if (newSearchInput) {
         newSearchInput.value = searchValue;
-        newSearchInput.setSelectionRange(searchStart, searchEnd);
-        newSearchInput.focus({ preventScroll: true });
+        if (searchHadFocus) {
+          newSearchInput.setSelectionRange(searchStart, searchEnd);
+          newSearchInput.focus({ preventScroll: true });
+        }
       }
 
       // Guarantee badge counts are correct from current checkbox states.
