@@ -528,6 +528,12 @@
 .terminal-theme .drawer-section { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--border); }
 .terminal-theme .drawer-section h3 { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: var(--space-2); }
 
+/* Squish the calendar into the strip left of the open drawer so Mon–Fri stay
+   readable; Sat–Sun are drawn into the same strip (squished small) instead of
+   running underneath the drawer. */
+body.drawer-open:has(.calendar-wrap) .page-head { width: max(0px, calc(100% - var(--drawer-w))); }
+body.drawer-open .calendar-wrap { width: max(0px, calc(100% - var(--drawer-w))); overflow: hidden; }
+
 .terminal-theme .panel-cases-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2); }
 .terminal-theme .panel-cases-header h3 { font-size: 13px; font-weight: 600; color: var(--text); }
 

@@ -2773,6 +2773,31 @@ label.check .case-check-wrap {
   overflow-x: auto;
 }
 
+/* The calendar week needs room to stay readable, so on the calendar page the
+   drawer yields width instead of taking the full 920px used elsewhere. */
+@media (min-width: 761px) {
+  body:not(.terminal-theme):has(.calendar-wrap) { --cal-drawer-w: clamp(560px, 45vw, 920px); }
+  body:not(.terminal-theme):has(.calendar-wrap) .drawer { width: min(var(--cal-drawer-w), 100vw); }
+
+  /* Squish the calendar into the strip left of the open drawer so Mon–Fri stay
+     readable; Sat–Sun are drawn into the same strip (squished small) instead of
+     running underneath the drawer. */
+  body.drawer-open:not(.terminal-theme):has(.calendar-wrap) .page-head {
+    width: max(0px, calc(100% - min(var(--cal-drawer-w), 100vw) + 0.75rem));
+  }
+  body.drawer-open:not(.terminal-theme):has(.calendar-wrap) .calendar-wrap {
+    width: max(0px, calc(100% - min(var(--cal-drawer-w), 100vw) + 0.75rem));
+    overflow: hidden;
+  }
+
+  /* With the weekend columns hidden, Mon–Fri divide the squished strip
+     exactly, so they stay readable left of the open drawer. */
+  body.drawer-open .calendar th:nth-child(6),
+  body.drawer-open .calendar th:nth-child(7),
+  body.drawer-open .calendar td:nth-child(6),
+  body.drawer-open .calendar td:nth-child(7) { display: none; }
+}
+
 .calendar {
   border-collapse: collapse;
   table-layout: fixed;
@@ -2897,6 +2922,11 @@ label.check .case-check-wrap {
 
 .cal-case.cal-dragging {
   opacity: 0.45;
+}
+
+.cal-case.selected {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
 }
 
 .cal-day.cal-drop {

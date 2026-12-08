@@ -80,6 +80,15 @@
   const accountDrawer = document.getElementById("account-drawer");
   const caseDrawer = document.getElementById("case-drawer");
 
+  // Reflect whether either drawer is open on <body> so pages can squash their
+  // content behind an open drawer (e.g. hide the calendar grid on the calendar
+  // page so the drawer has the focus).
+  function syncDrawerOpenClass() {
+    document.body.classList.toggle("drawer-open", accountDrawer.open || caseDrawer.open);
+  }
+  accountDrawer.addEventListener("toggle", syncDrawerOpenClass);
+  caseDrawer.addEventListener("toggle", syncDrawerOpenClass);
+
   // One save queue per drawer so a blur during an in-flight save waits its
   // turn instead of being dropped; a failed save never blocks later saves.
   const saveQueues = new WeakMap();
@@ -2220,8 +2229,14 @@
     document.querySelectorAll(".case-row.selected").forEach((row) => {
       row.classList.remove("selected");
     });
+    // Calendar chips carry data-id instead of a .case-row wrapper; highlight
+    // them with the same selected state so the open case is visible there too.
+    document.querySelectorAll(".cal-case.selected").forEach((chip) => {
+      chip.classList.remove("selected");
+    });
     if (!caseId) return;
     document.querySelector(`.case-row[data-case-id="${caseId}"]`)?.classList.add("selected");
+    document.querySelector(`.cal-case[data-id="${caseId}"]`)?.classList.add("selected");
   }
 
   // Case titles rendered directly on a page (the Due date list) open the same

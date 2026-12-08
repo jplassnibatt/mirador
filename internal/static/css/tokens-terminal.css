@@ -60,7 +60,7 @@
 
   /* Layout — sidebar and drawer widths (TypeUI) */
   --sidebar-w: 240px;
-  --drawer-w: 50%;
+  --drawer-w: 50vw;
 
   /* Motion — Snappy (TypeUI) */
   --motion-fast: 80ms ease-out;
