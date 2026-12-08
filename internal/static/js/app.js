@@ -416,7 +416,7 @@
   });
 
   // Click-to-toggle Show done from the header tick icon.
-  document.addEventListener("click", (event) => {
+  document.addEventListener("click", async (event) => {
     const showDone = event.target.closest("[data-toggle-show-done]");
     if (!showDone) return;
     event.preventDefault();
@@ -431,7 +431,12 @@
     showDone.setAttribute("aria-checked", newDone);
     showDone.classList.toggle("case-check-empty", !newDone);
     saveScroll();
-    applyFilter(url.toString(), window.scrollY);
+    await applyFilter(url.toString(), window.scrollY);
+    // The account drawer lives outside <main>, so applyFilter's swap
+    // doesn't reach it. Refresh its case list to match the new filter.
+    if (accountDrawer.open && panelView?.accountId) {
+      renderAccountCases(panelView.accountId, newDone);
+    }
   });
 
   const toastElement = document.getElementById("toast");
@@ -1164,6 +1169,11 @@
         }
         saveScroll();
         applyFilter(url.toString(), window.scrollY);
+        // The account drawer lives outside <main>, so applyFilter's swap
+        // doesn't reach it. Refresh its case list to match the new filter.
+        if (accountDrawer.open && panelView?.accountId) {
+          renderAccountCases(panelView.accountId, checkbox.checked);
+        }
         return;
       }
     });
@@ -1556,8 +1566,8 @@
       toast("Case duplicated");
       // Refresh the account's case list and open the new case directly.
       if (accountDrawer.open) {
-        const showDoneCheckbox = document.querySelector("input[name='show_done'][type='checkbox']");
-        const showDone = showDoneCheckbox ? showDoneCheckbox.checked : false;
+        const showDoneEl = document.querySelector("[data-toggle-show-done]");
+        const showDone = showDoneEl ? showDoneEl.getAttribute("aria-checked") === "true" : false;
         await renderAccountCases(newCase.account_id, showDone);
       }
       openCaseDetails(newCase.id, newCase.account_id, "accounts");
@@ -1810,8 +1820,8 @@
 
     (async () => {
       try {
-        const showDoneCheckbox = document.querySelector("input[name='show_done'][type='checkbox']");
-        const showDone = showDoneCheckbox ? showDoneCheckbox.checked : false;
+        const showDoneEl = document.querySelector("[data-toggle-show-done]");
+        const showDone = showDoneEl ? showDoneEl.getAttribute("aria-checked") === "true" : false;
         const [account, cases] = await Promise.all([
           api("GET", `/api/v1/accounts/${accountId}`),
           api("GET", `/api/v1/cases?account_id=${encodeURIComponent(accountId)}${showDone ? "&include_done=1" : ""}`),
