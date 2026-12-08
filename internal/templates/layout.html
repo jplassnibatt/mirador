@@ -219,18 +219,20 @@
           <div class="url-field" contenteditable="true" data-account-field="name" placeholder="Name or [name](url)">
           </div>
         </label>
-        <label>Category
-          <select data-account-field="category_id">
-            {{range .FilterCategories}}
-            <option value="{{.ID}}">{{.Name}}</option>
-            {{end}}
-          </select>
-        </label>
-        <label>Subdomain
-          <div class="url-field" contenteditable="true" data-account-field="subdomain"
-            placeholder="URLs and [text](url) become links"></div>
-        </label>
-        <div class="field-pair person-section">
+        <div class="field-pair">
+          <label>Category
+            <select data-account-field="category_id">
+              {{range .FilterCategories}}
+              <option value="{{.ID}}">{{.Name}}</option>
+              {{end}}
+            </select>
+          </label>
+          <label>Subdomain
+            <div class="url-field" contenteditable="true" data-account-field="subdomain"
+              placeholder="URLs and [text](url) become links"></div>
+          </label>
+        </div>
+        <div class="field-row3 person-section">
           <div class="person-field" data-person="csm">
             <label>CSM</label>
             <div class="person-view url-field">
@@ -253,22 +255,23 @@
               <label>Slack link <input data-account-field="ae_link" maxlength="2000" placeholder="https://…"></label>
             </div>
           </div>
+          <div class="chatapp-field">
+            <label>ChatApp channel</label>
+            <div class="url-field" contenteditable="true" data-account-field="chatapp_channel"></div>
+          </div>
         </div>
-        <label>ChatApp channel
-          <div class="url-field" contenteditable="true" data-account-field="chatapp_channel"></div>
-        </label>
-        <div class="field-pair">
+        <div class="field-row3">
           <label>ARR <input data-account-field="arr" maxlength="200"></label>
           <label>Renewal date <input type="date" data-account-field="renewal_date"></label>
-        </div>
-        <div class="field">
-          <span class="field-label">Churn risk</span>
-          <div class="segment" role="group" aria-label="Churn risk">
-            <button type="button" class="button ghost small" data-account-churn="" aria-pressed="false">Not set</button>
-            <button type="button" class="button ghost small" data-account-churn="true" aria-pressed="false">At
-              risk</button>
-            <button type="button" class="button ghost small" data-account-churn="false" aria-pressed="false">Not at
-              risk</button>
+          <div class="churn-field">
+            <span class="field-label">Churn risk</span>
+            <div class="segment" role="group" aria-label="Churn risk">
+              <button type="button" class="button ghost small" data-account-churn="" aria-pressed="false">Not set</button>
+              <button type="button" class="button ghost small" data-account-churn="true" aria-pressed="false">At
+                risk</button>
+              <button type="button" class="button ghost small" data-account-churn="false" aria-pressed="false">Not at
+                risk</button>
+            </div>
           </div>
         </div>
         <label>Details
@@ -302,8 +305,10 @@
     <div class="drawer-body" id="drawer-case-body">
       <div class="drawer-form">
         <label>Title <input data-case-field="title" maxlength="300" required></label>
-        <div class="field-pair">
-          <label>Due date <input type="date" data-case-field="due_date"></label>
+        <div class="due-inline">
+          <label for="case-due-date">Due date</label>
+          <span></span>
+          <input id="case-due-date" type="date" data-case-field="due_date">
           <label class="check compact">
             <span class="case-check-wrap case-check-empty" data-case-field="completed" aria-label="Mark case complete or incomplete" role="checkbox" tabindex="0" aria-checked="false" alt="Incomplete">
               <img src="/static/icons/tick.svg" class="case-check">

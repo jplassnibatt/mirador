@@ -638,6 +638,18 @@ details[data-theme-menu][open] > summary[data-theme-button] {
 .drawer-form input:focus,
 .drawer-form select:focus { outline: none; box-shadow: var(--ring); border-color: var(--accent); }
 .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.field-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.6rem; }
+.chatapp-field { display: flex; flex-direction: column; gap: 0.3rem; }
+.churn-field { display: flex; flex-direction: column; gap: 0.3rem; }
+#drawer-account-body input[type="date"] { width: 70%; }
+/* Two-row grid so Completed aligns with the input line, not the caption+input block. */
+#drawer-case-body .due-inline {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  align-items: center;
+  column-gap: 0.5rem;
+  row-gap: 0.3rem;
+}
 .person-field { display: flex; flex-direction: column; gap: 0.3rem; }
 .person-view { display: flex; align-items: center; gap: 0.3rem; }
 .person-view.url-field { gap: 0.4rem; }
