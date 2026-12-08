@@ -2209,7 +2209,7 @@
     if (!accountDrawer?.open && !caseDrawer?.open) return;
     const path = event.composedPath();
     if (path.includes(accountDrawer) || path.includes(caseDrawer)) return;
-    if (event.target.closest(".account-row, [data-open-case-details]")) return;
+    if (event.target.closest(".account-row, .case-row, [data-open-case-details]")) return;
     closeDrawer(caseDrawer);
     closeDrawer(accountDrawer);
   });
@@ -2228,9 +2228,8 @@
   // details panel as case titles inside the account details. Clicking the open
   // case's title again closes the panel, matching the account row behavior.
   function toggleCaseDetails(caseId, accountId) {
-    const sameCaseOpen = panelView?.type === "case"
-      && panelView.origin === "cases"
-      && String(panelView.caseId) === String(caseId);
+    const row = document.querySelector(`.case-row[data-case-id="${caseId}"]`);
+    const sameCaseOpen = caseDrawer.open && row && row.classList.contains("selected");
     if (sameCaseOpen) {
       closeDrawer(caseDrawer);
       panelView = null;
@@ -2246,10 +2245,19 @@
     if (!button) return;
     if (button.closest("#account-drawer, #case-drawer")) return;
     event.preventDefault();
-    // The case-row click handler below also opens this case; stop it from
-    // toggling the drawer a second time (open then immediately closed).
     event.stopImmediatePropagation();
-    toggleCaseDetails(button.dataset.id, button.dataset.accountId);
+    // Clicking the same case again closes the drawer, matching account row
+    // behaviour. Check the row's .selected class (set by selectCaseRow in
+    // openCaseDetails) rather than panelView, so the check always reflects
+    // the actual DOM state.
+    const row = button.closest(".case-row");
+    if (caseDrawer.open && row && row.classList.contains("selected")) {
+      closeDrawer(caseDrawer);
+      panelView = null;
+      selectCaseRow(null);
+      return;
+    }
+    openCaseDetails(button.dataset.id, button.dataset.accountId, "cases");
   });
 
   // Clicking anywhere else on a due-date case row opens the same details.
@@ -2266,7 +2274,7 @@
   document.addEventListener("click", (event) => {
     const row = event.target.closest(".case-row");
     if (!row) return;
-    if (event.target.closest("a, input, select, textarea, label, .drag-handle")) return;
+    if (event.target.closest("a, input, select, textarea, label, .drag-handle, button")) return;
     const button = event.target.closest("button");
     const openButton = row.querySelector("[data-open-case-details]");
     if (!openButton || openButton.closest("#case-drawer")) return;
@@ -2333,6 +2341,13 @@
           if (dx > 4 || dy > 4) return;
         }
         event.preventDefault();
+        // Clicking the same case again closes the drawer.
+        if (caseDrawer.open && row && row.classList.contains("selected")) {
+          closeDrawer(caseDrawer);
+          panelView = null;
+          selectCaseRow(null);
+          return;
+        }
         openCaseDetails(rowButton.dataset.id, rowButton.dataset.accountId, "accounts");
         return;
       }
@@ -2341,6 +2356,13 @@
     if (openCaseBtn) {
       event.preventDefault();
       event.stopPropagation();
+      // Clicking the same case again closes the drawer.
+      if (panelView?.type === "case" && String(panelView.caseId) === String(openCaseBtn.dataset.id)) {
+        closeDrawer(caseDrawer);
+        panelView = null;
+        selectCaseRow(null);
+        return;
+      }
       openCaseDetails(openCaseBtn.dataset.id, openCaseBtn.dataset.accountId, "accounts");
       return;
     }
