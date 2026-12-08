@@ -543,11 +543,26 @@
     if (!div.hasAttribute("tabindex")) div.tabIndex = 0;
   }
 
+  // Wrap tables in a scrollable container so wide tables (e.g. copied from
+  // Slack) scroll horizontally instead of crushing columns and wrapping
+  // values like dates across lines. Used by both renderMarkdownView and
+  // renderNote so account details and case notes look the same.
+  function wrapTables(root) {
+    root.querySelectorAll("table").forEach((table) => {
+      if (table.parentElement?.classList.contains("table-wrap")) return;
+      const wrap = document.createElement("div");
+      wrap.className = "table-wrap";
+      table.parentElement.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    });
+  }
+
   function renderMarkdownView(div) {
     div.dataset.editing = "0";
     div.setAttribute("contenteditable", "false");
     div.setAttribute("aria-readonly", "true");
     div.innerHTML = div.dataset.raw.trim() ? renderMarkdown(div.dataset.raw) : "";
+    wrapTables(div);
   }
 
   function editMarkdownField(div) {
@@ -726,9 +741,15 @@
     return escapeHtml(String(value ?? "")).replace(/"/g, "&quot;");
   }
 
-  // renderNote renders free-form details and notes as Markdown.
+  // renderNote renders free-form details and notes as Markdown. Wraps tables
+  // so they scroll horizontally instead of crushing columns (shared with the
+  // account Details field via wrapTables).
   function renderNote(value) {
-    return renderMarkdown(value);
+    const html = renderMarkdown(value);
+    const tmp = document.createElement("div");
+    tmp.innerHTML = html;
+    wrapTables(tmp);
+    return tmp.innerHTML;
   }
 
   // Markdown fields render when idle; a click (or Enter/F2) opens the raw
@@ -770,6 +791,18 @@
   });
 
   document.querySelectorAll('[data-rich].notes-field').forEach(initMarkdownField);
+
+  // Wrap any table still outside a scrollable container (e.g. server-rendered
+  // tables from Go templates) so wide tables scroll horizontally instead of
+  // crushing columns. Skips tables that already have dedicated layouts.
+  document.querySelectorAll("table").forEach((table) => {
+    if (table.parentElement?.classList.contains("table-wrap")) return;
+    if (table.closest(".calendar, .api-table")) return;
+    const wrap = document.createElement("div");
+    wrap.className = "table-wrap";
+    table.parentElement.insertBefore(wrap, table);
+    wrap.appendChild(table);
+  });
 
   // Pasting into a Markdown field inserts plain text so the raw source stays
   // valid. Other rich fields turn a pasted URL into a link.
@@ -2159,11 +2192,13 @@
   });
 
   // Drawers are non-modal so the page stays clickable while they are open.
-  // Clicking outside retracts them — unless the click lands on an account row
-  // or a case title link that switches the drawer's contents instead.
+  // Clicking outside retracts them — unless the click lands inside a drawer
+  // or on an account row / case title link that switches the drawer's
+  // contents instead.
   document.addEventListener("click", (event) => {
-    if (!accountDrawer.open && !caseDrawer.open) return;
-    if (event.target.closest("#account-drawer, #case-drawer")) return;
+    if (!accountDrawer?.open && !caseDrawer?.open) return;
+    const path = event.composedPath();
+    if (path.includes(accountDrawer) || path.includes(caseDrawer)) return;
     if (event.target.closest(".account-row, [data-open-case-details]")) return;
     closeDrawer(caseDrawer);
     closeDrawer(accountDrawer);

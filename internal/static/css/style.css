@@ -1095,27 +1095,45 @@ textarea:focus-visible {
   margin: 0.15rem 0;
 }
 
+.table-wrap {
+  overflow-x: auto;
+  margin: 0.5rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
 .notes-field table,
 .case-note-text table {
   border-collapse: collapse;
-  margin: 0.5rem 0;
-  width: 100%;
+  margin: 0;
 }
 
 .notes-field th,
 .notes-field td,
 .case-note-text th,
-.case-note-text td {
+.case-note-text td,
+.table-wrap th,
+.table-wrap td {
   border: 1px solid var(--border);
-  padding: 0.3rem 0.5rem;
+  padding: 0.35rem 0.6rem;
   text-align: left;
   vertical-align: top;
+  /* override overflow-wrap: anywhere on .notes-field/.case-note-text so dates
+     like 2026-12-03 and words like "Transformation" never break mid-word;
+     .table-wrap scrolls if a table is wider than the drawer. */
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .notes-field th,
 .case-note-text th {
   background: var(--panel-2);
   font-weight: 600;
+}
+
+.notes-field tr:nth-child(even) td,
+.case-note-text tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--text) 3%, var(--panel));
 }
 
 .notes-field code,
