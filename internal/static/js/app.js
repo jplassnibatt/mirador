@@ -2247,11 +2247,15 @@
     event.preventDefault();
     event.stopImmediatePropagation();
     // Clicking the same case again closes the drawer, matching account row
-    // behaviour. Check the row's .selected class (set by selectCaseRow in
-    // openCaseDetails) rather than panelView, so the check always reflects
-    // the actual DOM state.
+    // behaviour. Case rows carry a .selected class; calendar case buttons
+    // have no row wrapper, so fall back to panelView (which openCaseDetails
+    // always sets) for those.
     const row = button.closest(".case-row");
-    if (caseDrawer.open && row && row.classList.contains("selected")) {
+    const sameCaseOpen = caseDrawer.open
+      && panelView?.type === "case"
+      && String(panelView.caseId) === String(button.dataset.id)
+      && (row ? row.classList.contains("selected") : true);
+    if (sameCaseOpen) {
       closeDrawer(caseDrawer);
       panelView = null;
       selectCaseRow(null);
@@ -2277,7 +2281,9 @@
     if (event.target.closest("a, input, select, textarea, label, .drag-handle, button")) return;
     const button = event.target.closest("button");
     const openButton = row.querySelector("[data-open-case-details]");
-    if (!openButton || openButton.closest("#case-drawer")) return;
+    // Drawer rows are owned by the panel handler below; handling them here too
+    // opened the case then immediately toggled it closed.
+    if (!openButton || openButton.closest("#case-drawer, #account-drawer")) return;
     if (button && button !== openButton) return;
     const pointerStart = row._pointerStart;
     if (pointerStart) {

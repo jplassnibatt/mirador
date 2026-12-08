@@ -451,6 +451,7 @@
 .terminal-theme .case-row:hover { background: var(--panel-2); }
 .terminal-theme .case-row.done { background: color-mix(in srgb, var(--text) 8%, transparent); }
 .terminal-theme .case-row.done .case-title { text-decoration: line-through; }
+.terminal-theme .case-row.selected { background: var(--accent-soft); border-left: 2px solid var(--accent); }
 
 .terminal-theme .case-check-wrap { margin-top: 2px; width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
 .terminal-theme .case-main { flex: 1; min-width: 0; }

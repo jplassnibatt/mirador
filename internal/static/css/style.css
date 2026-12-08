@@ -1872,6 +1872,7 @@ body.compact .trash-row {
 .case-row {
   align-items: flex-start;
   background: var(--panel);
+  border-bottom: 1px solid var(--border);
   border-radius: 0;
   display: flex;
   gap: 0.5rem;
