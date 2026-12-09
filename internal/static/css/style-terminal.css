@@ -168,6 +168,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  transition: background-color var(--motion-slow), border-color var(--motion-slow), box-shadow var(--motion-slow);
 }
 .terminal-theme .facet-panel label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); cursor: pointer; padding: 2px 0; }
 .terminal-theme .facet-panel input[type="checkbox"] { accent-color: var(--accent); width: 14px; height: 14px; flex-shrink: 0; }
@@ -204,6 +205,7 @@
   padding: 4px;
   min-width: 140px;
   box-shadow: var(--shadow-lg);
+  transition: background-color var(--motion-slow), border-color var(--motion-slow), box-shadow var(--motion-slow);
   z-index: 25;
 }
 .terminal-theme .menu-item {
@@ -232,7 +234,7 @@
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
-  transition: background var(--motion-fast), border var(--motion-fast), color var(--motion-fast);
+  transition: background-color var(--motion-slow), border-color var(--motion-slow), color var(--motion-slow);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -388,10 +390,14 @@
   gap: 10px;
   padding: 8px 12px;
   cursor: pointer;
-  transition: background var(--motion-fast);
+  transition: background-color var(--motion-slow), border-color var(--motion-slow), box-shadow var(--motion-slow), transform 80ms ease-out;
   border-left: 2px solid transparent;
 }
-.terminal-theme .account-row:hover { background: var(--panel-2); }
+.terminal-theme .account-row:hover {
+  background: var(--panel-2);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
 .terminal-theme .account-row.dragging { border-left-color: var(--accent); background: var(--accent-soft); }
 
 .terminal-theme .account-head { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
@@ -444,11 +450,15 @@
   padding: 8px 12px;
   background: var(--panel);
   border-bottom: 1px solid var(--border);
-  transition: background var(--motion-fast);
+  transition: background-color var(--motion-slow), border-color var(--motion-slow), box-shadow var(--motion-slow), transform 80ms ease-out;
   cursor: pointer;
 }
 .terminal-theme .case-row:last-child { border-bottom: 0; }
-.terminal-theme .case-row:hover { background: var(--panel-2); }
+.terminal-theme .case-row:hover {
+  background: var(--panel-2);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
 .terminal-theme .case-row.done { background: color-mix(in srgb, var(--text) 8%, transparent); }
 .terminal-theme .case-row.done .case-title { text-decoration: line-through; }
 .terminal-theme .case-row.selected { background: var(--accent-soft); border-left: 2px solid var(--accent); }
@@ -641,7 +651,7 @@ body.drawer-open .calendar-wrap { width: max(0px, calc(100% - var(--drawer-w)));
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
-  transition: background var(--motion-fast), border var(--motion-fast), color var(--motion-fast);
+  transition: background-color var(--motion-slow), border-color var(--motion-slow), color var(--motion-slow);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -901,6 +911,7 @@ body.drawer-open .calendar-wrap { width: max(0px, calc(100% - var(--drawer-w)));
   padding: 4px;
   min-width: 140px;
   box-shadow: var(--shadow-lg);
+  transition: background-color var(--motion-slow), border-color var(--motion-slow), box-shadow var(--motion-slow);
   z-index: 25;
 }
 .terminal-theme .menu-item {
@@ -934,7 +945,7 @@ body.drawer-open .calendar-wrap { width: max(0px, calc(100% - var(--drawer-w)));
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
-  transition: background var(--motion-fast), border var(--motion-fast), color var(--motion-fast);
+  transition: background-color var(--motion-slow), border-color var(--motion-slow), color var(--motion-slow);
   min-height: 28px;
 }
 .terminal-theme .facet-menu > summary:hover {
@@ -972,6 +983,7 @@ body.drawer-open .calendar-wrap { width: max(0px, calc(100% - var(--drawer-w)));
   display: flex;
   flex-direction: column;
   gap: 4px;
+  transition: background-color var(--motion-slow), border-color var(--motion-slow), box-shadow var(--motion-slow);
 }
 .terminal-theme .facet-panel label {
   display: flex;

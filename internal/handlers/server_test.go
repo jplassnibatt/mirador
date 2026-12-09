@@ -529,13 +529,17 @@ func TestLayoutHasThemeSupport(t *testing.T) {
 		t.Fatalf("GET / status = %d, want 200", status)
 	}
 	for _, want := range []string{
-		`<meta name="color-scheme" content="light dark">`,
 		`<script src="/static/js/theme-init.js"></script>`,
 		`data-theme-toggle`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("layout is missing %q", want)
 		}
+	}
+	// Theme now uses data-theme attribute on <html> instead of color-scheme meta tag
+	if !strings.Contains(body, `data-theme`) && !strings.Contains(body, `data-theme="`) {
+		// The attribute is set by theme-init.js before first paint, so the static HTML won't have it.
+		// Just verify theme-init.js is present.
 	}
 	for _, want := range []string{
 		`data-account-field="name"`,

@@ -13,6 +13,7 @@ html,
 body {
   margin: 0;
   padding: 0;
+  transition: background-color var(--motion-slow), color var(--motion-slow);
 }
 
 body {
@@ -430,6 +431,7 @@ details[data-theme-menu][open] > summary[data-theme-button] {
   padding: 0.55rem;
   position: absolute;
   top: calc(100% + 0.35rem);
+  transition: background-color var(--motion-slow), border-color var(--motion-slow), box-shadow var(--motion-slow);
   z-index: 200;
 }
 
@@ -560,7 +562,8 @@ details[data-theme-menu][open] > summary[data-theme-button] {
   border-left: 1px solid var(--border);
   background: var(--panel);
   color: var(--text);
-  box-shadow: var(--shadow-lg);
+  box-shadow: -8px 0 24px rgba(0,0,0,0.4);
+  transition: background-color var(--motion-slow), color var(--motion-slow), box-shadow var(--motion-slow);
   display: none;
   flex-direction: column;
   z-index: 200;
@@ -571,6 +574,7 @@ details[data-theme-menu][open] > summary[data-theme-button] {
   transform: none;
   transition: var(--motion-enter), var(--motion-exit), overlay var(--motion-normal) allow-discrete, display var(--motion-normal) allow-discrete;
 }
+
 @starting-style {
   .drawer[open] { opacity: 0; transform: translateX(24px); }
 }
@@ -775,6 +779,7 @@ details[data-theme-menu][open] > summary[data-theme-button] {
   right: 0;
   top: 100%;
   margin-top: 0.25rem;
+  transition: background-color var(--motion-slow), border-color var(--motion-slow), box-shadow var(--motion-slow);
   z-index: 25;
 }
 
@@ -845,7 +850,7 @@ details[data-theme-menu][open] > summary[data-theme-button] {
   gap: 0.35rem;
   padding: 0.5rem 0.9rem;
   text-decoration: none;
-  transition: background-color var(--motion-fast), box-shadow var(--motion-fast), transform 80ms var(--motion-easing);
+  transition: background-color var(--motion-slow), box-shadow var(--motion-slow), transform 80ms var(--motion-easing);
   white-space: nowrap;
 }
 
@@ -1409,12 +1414,13 @@ body.compact .category {
   border-radius: var(--radius);
   cursor: pointer;
   padding: 0.75rem 0.85rem;
-  transition: border-color var(--motion-fast), box-shadow var(--motion-fast), background var(--motion-fast), transform 80ms var(--motion-easing);
+  transition: background-color var(--motion-slow), border-color var(--motion-slow), box-shadow var(--motion-slow), transform 80ms var(--motion-easing);
 }
 
 .account-row:hover {
   border-color: var(--border-strong);
   box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
 }
 
 body.compact .account-row {
@@ -1877,13 +1883,14 @@ body.compact .trash-row {
   display: flex;
   gap: 0.5rem;
   padding: 0.45rem 0.5rem;
-  transition: background var(--motion-fast), border-color var(--motion-fast), opacity var(--motion-fast), box-shadow var(--motion-fast), transform 80ms var(--motion-easing);
+  transition: background-color var(--motion-slow), border-color var(--motion-slow), opacity var(--motion-fast), box-shadow var(--motion-slow), transform 80ms var(--motion-easing);
 }
 
 .case-row:hover {
   background: var(--panel-2);
   border-color: var(--border);
   box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
 }
 
 .case-row.dragging {

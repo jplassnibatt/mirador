@@ -72,31 +72,70 @@
 /* Bridge: map design-tokens.json nested structure to flat CSS custom properties */
 /* These are the actual values consumed by style.css */
 :root {
-  --color-background-primary: light-dark(#f4f5f7, #0e1116);
-  --color-background-secondary: light-dark(#ffffff, #161a21);
-  --color-background-tertiary: light-dark(#f8f9fb, #1b2029);
-
-  --color-text-primary: light-dark(#14171c, #e8ebf0);
-  --color-text-secondary: light-dark(#636b78, #9aa3b2);
-  --color-text-tertiary: light-dark(#8f97a3, #6d7685);
-
-  --color-border-default: light-dark(#e3e6eb, #272d38);
-  --color-border-strong: light-dark(#cdd2da, #39414f);
+  /* Light theme (default) */
+  --color-background-primary: #f4f5f7;
+  --color-background-secondary: #ffffff;
+  --color-background-tertiary: #f8f9fb;
+  --color-text-primary: #14171c;
+  --color-text-secondary: #636b78;
+  --color-text-tertiary: #8f97a3;
+  --color-border-default: #e3e6eb;
+  --color-border-strong: #cdd2da;
   --color-border-focus: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  --color-accent-default: #05944f;
+  --color-accent-hover: #047f44;
+  --color-accent-soft: #e3f5ea;
+  --color-accent-text: #05703c;
+  --color-semantic-danger: #c9372c;
+  --color-semantic-dangerSoft: #fdeceb;
+  --color-semantic-warning: #8f6a00;
+  --color-semantic-warningSoft: #fbf3d3;
+  --color-semantic-success: #05703c;
+  --color-handle: #aab2bf;
 
-  --color-accent-default: light-dark(#05944f, #0e7a4a);
-  --color-accent-hover: light-dark(#047f44, #159a5e);
-  --color-accent-soft: light-dark(#e3f5ea, #10301f);
-  --color-accent-text: light-dark(#05703c, #5fdb9a);
+  /* Shadows — light theme (black-based, visible on light bg) */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+  --shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-md: 0 1px 3px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-lg: 0 12px 28px -8px rgba(0,0,0,0.16);
+}
 
-  --color-semantic-danger: light-dark(#c9372c, #f2776c);
-  --color-semantic-dangerSoft: light-dark(#fdeceb, #3a1a18);
-  --color-semantic-warning: light-dark(#8f6a00, #e0bb45);
-  --color-semantic-warningSoft: light-dark(#fbf3d3, #322a0c);
-  --color-semantic-success: light-dark(#05703c, #5fdb9a);
+[data-theme="dark"] {
+  --color-background-primary: #0e1116;
+  --color-background-secondary: #161a21;
+  --color-background-tertiary: #1b2029;
+  --color-text-primary: #e8ebf0;
+  --color-text-secondary: #9aa3b2;
+  --color-text-tertiary: #6d7685;
+  --color-border-default: #272d38;
+  --color-border-strong: #39414f;
+  --color-border-focus: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  --color-accent-default: #0e7a4a;
+  --color-accent-hover: #159a5e;
+  --color-accent-soft: #10301f;
+  --color-accent-text: #5fdb9a;
+  --color-semantic-danger: #f2776c;
+  --color-semantic-dangerSoft: #3a1a18;
+  --color-semantic-warning: #e0bb45;
+  --color-semantic-warningSoft: #322a0c;
+  --color-semantic-success: #5fdb9a;
+  --color-handle: #6d7685;
 
-  --color-handle: light-dark(#aab2bf, #6d7685);
+  /* Shadows — dark variants (same values as Terminal theme) */
+  --shadow-sm: 0 1px 2px rgba(255,255,255,0.08), 0 0 0 1px rgba(255,255,255,0.03);
+  --shadow: 0 1px 3px rgba(255,255,255,0.06), 0 4px 12px rgba(255,255,255,0.1);
+  --shadow-md: 0 1px 3px rgba(255,255,255,0.06), 0 4px 12px rgba(255,255,255,0.1);
+  --shadow-lg: 0 12px 28px -8px rgba(255,255,255,0.15), 0 0 0 1px rgba(255,255,255,0.05);
+}
 
+/* Theme transitions happen on elements (background-color, color, border-color,
+   box-shadow), not on custom properties — matches gemma's approach. */
+
+@media (prefers-reduced-motion: reduce) {
+  :root { transition: none; }
+}
+
+:root {
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 16px;
@@ -106,10 +145,6 @@
   --radius-md: 12px;
   --radius-sm: 10px;
   --radius-full: 999px;
-
-  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
-  --shadow-md: 0 1px 3px rgb(16 24 40 / 0.05), 0 10px 24px -10px rgb(16 24 40 / 0.16);
-  --shadow-lg: 0 24px 64px -16px rgb(16 24 40 / 0.3);
 
   --motion-fast: 120ms ease-out;
   --motion-normal: 160ms ease-out;
@@ -130,10 +165,6 @@
   --typography-weight-semibold: 600;
   --typography-weight-bold: 700;
 }
-
-/* Color scheme handling */
-:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
-:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {

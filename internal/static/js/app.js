@@ -5,45 +5,63 @@
 
   // Theme: stored value pins light/dark; absent follows the OS. Runs before
   // first paint via theme-init.js; this module keeps the toggle in sync.
-  const themeMeta = document.querySelector('meta[name="color-scheme"]');
   const themeToggle = document.querySelector("[data-theme-toggle]");
   const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
-  const pinnedScheme = () =>
-    themeMeta.content === "light" || themeMeta.content === "dark"
-      ? themeMeta.content
-      : null;
-  const currentScheme = () => pinnedScheme() || (darkQuery.matches ? "dark" : "light");
+
+  function currentScheme() {
+    const stored = localStorage.getItem("mirador.color-scheme");
+    if (stored === "light" || stored === "dark") return stored;
+    return darkQuery.matches ? "dark" : "light";
+  }
 
   function syncThemeToggle() {
     const scheme = currentScheme();
     const next = scheme === "dark" ? "light" : "dark";
     themeToggle.setAttribute("aria-label", `Switch to ${next} theme`);
-    themeToggle.setAttribute("aria-pressed", String(pinnedScheme() === scheme));
+    themeToggle.setAttribute("aria-pressed", String(localStorage.getItem("mirador.color-scheme") === scheme));
   }
 
   function applyTheme(pref) {
-    themeMeta.content = pref || "light dark";
-    try {
-      if (pref) localStorage.setItem("mirador.color-scheme", pref);
-      else localStorage.removeItem("mirador.color-scheme");
-    } catch {
-      // Storage can fail in private modes; the theme still applies for this load.
+    if (pref) {
+      document.documentElement.setAttribute("data-theme", pref);
+      localStorage.setItem("mirador.color-scheme", pref);
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+      localStorage.removeItem("mirador.color-scheme");
     }
     syncThemeToggle();
   }
 
   themeToggle.addEventListener("click", () => {
     const next = currentScheme() === "dark" ? "light" : "dark";
-    applyTheme(next === (darkQuery.matches ? "dark" : "light") ? null : next);
+    const matchesOS = next === (darkQuery.matches ? "dark" : "light");
+    // Always set data-theme so CSS colors/shadows apply. Only pin to
+    // localStorage when the choice differs from the OS preference.
+    document.documentElement.setAttribute("data-theme", next);
+    if (matchesOS) {
+      localStorage.removeItem("mirador.color-scheme");
+    } else {
+      localStorage.setItem("mirador.color-scheme", next);
+    }
+    syncThemeToggle();
   });
 
-  darkQuery.addEventListener("change", syncThemeToggle);
+  darkQuery.addEventListener("change", () => {
+    // Only auto-switch if user hasn't pinned a theme
+    if (!localStorage.getItem("mirador.color-scheme")) {
+      const scheme = darkQuery.matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", scheme);
+      syncThemeToggle();
+    }
+  });
+
   window.addEventListener("storage", (event) => {
     if (event.key !== "mirador.color-scheme") return;
-    themeMeta.content =
-      event.newValue === "light" || event.newValue === "dark"
-        ? event.newValue
-        : "light dark";
+    if (event.newValue === "light" || event.newValue === "dark") {
+      document.documentElement.setAttribute("data-theme", event.newValue);
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
     syncThemeToggle();
   });
   syncThemeToggle();

@@ -5,40 +5,39 @@
    ============================================================ */
 
 .terminal-theme {
-  /* Color — light-dark() mirrors the default theme: the toggle
-     (meta[name="color-scheme"]) switches between light and dark. */
-  --bg: light-dark(#f6f8fa, #0d1117);
-  --panel: light-dark(#ffffff, #161b22);
-  --panel-2: light-dark(#f6f8fa, #21262d);
-  --panel-3: light-dark(#e1e4e8, #30363d);
+  /* Color — Light theme (default) */
+  --bg: #f6f8fa;
+  --panel: #ffffff;
+  --panel-2: #f6f8fa;
+  --panel-3: #e1e4e8;
 
-  --text: light-dark(#1f2328, #e6edf3);
-  --muted: light-dark(#656d76, #8b949e);
-  --faint: light-dark(#8b949e, #6e7681);
+  --text: #1f2328;
+  --muted: #656d76;
+  --faint: #8b949e;
 
-  --border: light-dark(#d0d7de, #30363d);
-  --border-strong: light-dark(#8c959f, #484f58);
+  --border: #d0d7de;
+  --border-strong: #8c959f;
 
-  --accent: light-dark(#0969da, #58a6ff);
-  --accent-hover: light-dark(#0550ae, #79b8ff);
-  --accent-soft: light-dark(#d4e8fc, #1f3a5f);
-  --accent-text: light-dark(#0969da, #a5d6ff);
+  --accent: #0969da;
+  --accent-hover: #0550ae;
+  --accent-soft: #d4e8fc;
+  --accent-text: #0969da;
 
-  --danger: light-dark(#cf222e, #f85149);
-  --danger-hover: light-dark(#a40e15, #ff7b72);
-  --danger-soft: light-dark(#ffebe9, #3d1513);
+  --danger: #cf222e;
+  --danger-hover: #a40e15;
+  --danger-soft: #ffebe9;
 
-  --ok: light-dark(#2da44e, #3fb950);
-  --ok-soft: light-dark(#dafbe1, #11371d);
+  --ok: #2da44e;
+  --ok-soft: #dafbe1;
 
-  --warn: light-dark(#9a6700, #d29922);
-  --warn-soft: light-dark(#fff8c5, #332600);
+  --warn: #9a6700;
+  --warn-soft: #fff8c5;
 
-  /* Shadows — follow the scheme too */
-  --shadow-sm: light-dark(0 1px 2px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.3));
-  --shadow: light-dark(0 1px 3px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.4));
-  --shadow-lg: light-dark(0 12px 28px -8px rgba(0,0,0,0.12), 0 12px 28px rgba(0,0,0,0.5));
-  --shadow-xl: light-dark(0 24px 48px -16px rgba(0,0,0,0.16), 0 24px 48px rgba(0,0,0,0.6));
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+  --shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-lg: 0 12px 28px -8px rgba(0,0,0,0.12);
+  --shadow-xl: 0 24px 48px -16px rgba(0,0,0,0.16);
 
   /* Font — Monospace, 13px base (TypeUI: 13px × 1.25 scale) */
   --font: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
@@ -65,9 +64,67 @@
   /* Motion — Snappy (TypeUI) */
   --motion-fast: 80ms ease-out;
   --motion-normal: 120ms ease-out;
+  --motion-slow: 240ms ease-out;
 
   /* TypeUI: Focus ring — 2px accent, 2px offset, :focus-visible only */
   --ring: 0 0 0 2px var(--accent);
+
+  /* Theme transitions on rendered properties (gemma-style) */
+  transition: background-color var(--motion-slow), color var(--motion-slow);
+}
+
+/* Dark theme for Terminal — data-theme is on <html>, terminal-theme is on <body> */
+html[data-theme="dark"] .terminal-theme {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --panel-2: #21262d;
+  --panel-3: #30363d;
+
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --faint: #6e7681;
+
+  --border: #30363d;
+  --border-strong: #484f58;
+
+  --accent: #58a6ff;
+  --accent-hover: #79b8ff;
+  --accent-soft: #1f3a5f;
+  --accent-text: #a5d6ff;
+
+  --danger: #f85149;
+  --danger-hover: #ff7b72;
+  --danger-soft: #3d1513;
+
+  --ok: #3fb950;
+  --ok-soft: #11371d;
+
+  --warn: #d29922;
+  --warn-soft: #332600;
+
+  /* Shadows — dark variants (white-based for visibility on dark bg) */
+  --shadow-sm: 0 1px 2px rgba(255,255,255,0.08), 0 0 0 1px rgba(255,255,255,0.03);
+  --shadow: 0 1px 3px rgba(255,255,255,0.06), 0 4px 12px rgba(255,255,255,0.1);
+  --shadow-lg: 0 12px 28px -8px rgba(255,255,255,0.15), 0 0 0 1px rgba(255,255,255,0.05);
+  --shadow-xl: 0 24px 48px -16px rgba(255,255,255,0.2), 0 0 0 1px rgba(255,255,255,0.08);
+}
+
+/* Theme transitions happen on elements (background-color, color, border-color,
+   box-shadow), not on custom properties — matches gemma's approach. */
+
+/* Reduced motion (TypeUI) */
+@media (prefers-reduced-motion: reduce) {
+  .terminal-theme *,
+  .terminal-theme *::before,
+  .terminal-theme *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .terminal-theme {
+    transition: none;
+  }
 }
 
 /* Reduced motion (TypeUI) */
