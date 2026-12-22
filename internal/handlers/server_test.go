@@ -633,6 +633,70 @@ func TestThemeCookieSelectsThemeFamily(t *testing.T) {
 	}
 }
 
+func TestShowDoneCookiePersistsAcrossSections(t *testing.T) {
+	api, _ := newTestAPI(t)
+	seed := seedAPI(t, api)
+	completed := createJSON[db.Case](t, api, "/api/v1/cases", map[string]any{
+		"account_id": seed.account.ID,
+		"title":      "Finished widget",
+		"due_date":   "2030-06-05",
+	})
+	resp := api.request(http.MethodPut, fmt.Sprintf("/api/v1/cases/%d", completed.ID), []byte(`{"completed":true}`), nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("complete case status = %d, want 200", resp.StatusCode)
+	}
+	resp.Body.Close()
+
+	get := func(path, cookie string) string {
+		t.Helper()
+		headers := map[string]string{}
+		if cookie != "" {
+			headers["Cookie"] = cookie
+		}
+		resp := api.request(http.MethodGet, path, nil, headers)
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("GET %s status = %d, want 200", path, resp.StatusCode)
+		}
+		return readBody(t, resp.Body)
+	}
+
+	// No cookie and no query parameter: completed cases are hidden.
+	body := get("/cases", "")
+	if strings.Contains(body, "Finished widget") {
+		t.Fatal("completed case should be hidden without the cookie")
+	}
+	if !strings.Contains(body, `aria-checked="false"`) {
+		t.Fatal("Show done toggle should start unchecked")
+	}
+
+	// The cookie turns Show done on in every section without a query parameter.
+	for _, path := range []string{"/cases", "/", "/calendar?view=month&date=2030-06-05"} {
+		body = get(path, "mirador_show_done=1")
+		if !strings.Contains(body, `aria-checked="true"`) {
+			t.Fatalf("GET %s with cookie should render Show done checked", path)
+		}
+	}
+	// Sections that list cases render the completed one too.
+	for _, path := range []string{"/cases", "/calendar?view=month&date=2030-06-05"} {
+		if body := get(path, "mirador_show_done=1"); !strings.Contains(body, "Finished widget") {
+			t.Fatalf("GET %s with cookie should show completed cases", path)
+		}
+	}
+
+	// Off cookie hides again.
+	body = get("/cases", "mirador_show_done=0")
+	if strings.Contains(body, "Finished widget") {
+		t.Fatal("completed case should be hidden when the cookie is off")
+	}
+
+	// An explicit query parameter overrides the cookie.
+	body = get("/cases?show_done=0", "mirador_show_done=1")
+	if strings.Contains(body, "Finished widget") {
+		t.Fatal("explicit show_done=0 should override the cookie")
+	}
+}
+
 func TestRestoreAccountAfterCategoryDeleted(t *testing.T) {
 	api, _ := newTestAPI(t)
 	category := createJSON[db.Category](t, api, "/api/v1/categories", map[string]any{"name": "Work"})

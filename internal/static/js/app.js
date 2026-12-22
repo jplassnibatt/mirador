@@ -432,6 +432,21 @@
     });
   });
 
+  // Show done is sticky across Accounts, Cases and Calendar: the server reads
+  // this cookie when no explicit show_done query parameter is present.
+  function setShowDoneCookie(on) {
+    if (on) {
+      document.cookie = "mirador_show_done=1; path=/; max-age=31536000; SameSite=Lax";
+    } else {
+      document.cookie = "mirador_show_done=; path=/; max-age=0; SameSite=Lax";
+    }
+  }
+
+  function showDoneEnabled() {
+    const el = document.querySelector("[data-toggle-show-done]");
+    return el ? el.getAttribute("aria-checked") === "true" : false;
+  }
+
   // Click-to-toggle Show done from the header tick icon.
   document.addEventListener("click", async (event) => {
     const showDone = event.target.closest("[data-toggle-show-done]");
@@ -445,6 +460,7 @@
     } else {
       url.searchParams.delete("show_done");
     }
+    setShowDoneCookie(newDone);
     showDone.setAttribute("aria-checked", newDone);
     showDone.classList.toggle("case-check-empty", !newDone);
     saveScroll();
@@ -1184,6 +1200,7 @@
         } else {
           url.searchParams.delete("show_done");
         }
+        setShowDoneCookie(checkbox.checked);
         saveScroll();
         applyFilter(url.toString(), window.scrollY);
         // The account drawer lives outside <main>, so applyFilter's swap
@@ -1547,8 +1564,7 @@
           panelView = null;
         }
         if (accountDrawer.open && accountId) {
-          const showDoneCheckbox = document.querySelector("input[name='show_done'][type='checkbox']");
-          const showDone = showDoneCheckbox ? showDoneCheckbox.checked : false;
+          const showDone = showDoneEnabled();
           await renderAccountCases(accountId, showDone);
           panelView = { type: "account", accountId };
         } else {
@@ -1583,9 +1599,7 @@
       toast("Case duplicated");
       // Refresh the account's case list and open the new case directly.
       if (accountDrawer.open) {
-        const showDoneEl = document.querySelector("[data-toggle-show-done]");
-        const showDone = showDoneEl ? showDoneEl.getAttribute("aria-checked") === "true" : false;
-        await renderAccountCases(newCase.account_id, showDone);
+        await renderAccountCases(newCase.account_id, showDoneEnabled());
       }
       openCaseDetails(newCase.id, newCase.account_id, "accounts");
     } catch (error) {
@@ -1837,8 +1851,7 @@
 
     (async () => {
       try {
-        const showDoneEl = document.querySelector("[data-toggle-show-done]");
-        const showDone = showDoneEl ? showDoneEl.getAttribute("aria-checked") === "true" : false;
+        const showDone = showDoneEnabled();
         const [account, cases] = await Promise.all([
           api("GET", `/api/v1/accounts/${accountId}`),
           api("GET", `/api/v1/cases?account_id=${encodeURIComponent(accountId)}${showDone ? "&include_done=1" : ""}`),

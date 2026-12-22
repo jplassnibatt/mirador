@@ -120,7 +120,7 @@ func (s *Server) baseData(r *http.Request, title, nav string) (pageData, error) 
 		// TagFilters and Search are shared across all list views.
 		TagFilters: queryIDs(r, "tag"),
 		Search:     strings.TrimSpace(r.URL.Query().Get("q")),
-		ShowDone:   queryBool(r, "show_done"),
+		ShowDone:   showDoneFilter(r),
 		AIStale:    queryPositiveInt(r, "ai_stale"),
 		Status:     strings.TrimSpace(r.URL.Query().Get("status")),
 	}

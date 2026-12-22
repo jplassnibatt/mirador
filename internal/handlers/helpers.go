@@ -160,6 +160,19 @@ func queryBoolFromValue(value string) bool {
 	}
 }
 
+// showDoneFilter resolves whether completed cases are shown. The
+// mirador_show_done cookie keeps the toggle sticky across Accounts, Cases and
+// Calendar; an explicit show_done query parameter overrides it.
+func showDoneFilter(r *http.Request) bool {
+	if r.URL.Query().Has("show_done") {
+		return queryBool(r, "show_done")
+	}
+	if cookie, err := r.Cookie("mirador_show_done"); err == nil {
+		return queryBoolFromValue(cookie.Value)
+	}
+	return false
+}
+
 func cleanName(value string) (string, error) {
 	value = strings.TrimSpace(value)
 	if value == "" {
