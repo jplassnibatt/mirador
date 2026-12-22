@@ -31,7 +31,7 @@ chmod +x mirador-darwin-arm64   # or mirador-linux-amd64, etc.
 ./mirador-darwin-arm64
 ```
 
-Then open <http://127.0.0.1:8080> or <http://localhost:8080> in your browser.
+Then open <http://127.0.0.1:4300> or <http://localhost:4300> in your browser.
 
 ### macOS: first launch warning
 
@@ -98,7 +98,7 @@ macOS blocks unsigned apps. Remove the quarantine flag once:
 xattr -d com.apple.quarantine Mirador.app
 ```
 
-Then double-click `Mirador.app`. It opens <http://127.0.0.1:8080> in your default browser and runs in the background without a Dock or Cmd+Tab icon. On macOS, running the binary directly also opens the default browser.
+Then double-click `Mirador.app`. It opens <http://127.0.0.1:4300> in your default browser and runs in the background without a Dock or Cmd+Tab icon. On macOS, running the binary directly also opens the default browser.
 
 ### Linux
 
@@ -115,7 +115,7 @@ GOOS=darwin GOARCH=amd64 go build -o mirador .   # Intel
 ./mirador
 ```
 
-Then open <http://127.0.0.1:8080>.
+Then open <http://127.0.0.1:4300>.
 
 Or run directly without building:
 
@@ -127,7 +127,7 @@ go run .
 
 | Flag | Environment variable | Default |
 | --- | --- | --- |
-| `-addr` | `MIRADOR_ADDR` | `127.0.0.1:8080` |
+| `-addr` | `MIRADOR_ADDR` | `127.0.0.1:4300` |
 | `-db` | `MIRADOR_DB` | user config dir |
 
 Example:

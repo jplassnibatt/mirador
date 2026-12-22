@@ -558,6 +558,81 @@ func TestLayoutHasThemeSupport(t *testing.T) {
 	}
 }
 
+func TestThemeCookieSelectsThemeFamily(t *testing.T) {
+	api, _ := newTestAPI(t)
+	tests := []struct {
+		name    string
+		cookie  string
+		want    []string
+		notWant []string
+	}{
+		{
+			name:   "nintendish theme cookie",
+			cookie: "mirador_theme=nintendish",
+			want: []string{
+				`nintendish-theme`,
+				`/static/css/tokens-nintendish.css`,
+				`/static/css/style-nintendish.css`,
+				`data-set-theme="nintendish"`,
+				`Nintendish <span class="tick">✓</span>`,
+			},
+			notWant: []string{`terminal-theme`, `Terminal <span class="tick">`},
+		},
+		{
+			name:   "opencodish theme cookie",
+			cookie: "mirador_theme=opencodish",
+			want: []string{
+				`opencodish-theme`,
+				`/static/css/tokens-opencodish.css`,
+				`/static/css/style-opencodish.css`,
+				`data-set-theme="opencodish"`,
+				`Opencodish <span class="tick">✓</span>`,
+			},
+			notWant: []string{`terminal-theme`, `nintendish-theme`},
+		},
+		{
+			name:    "legacy terminal cookie still honored",
+			cookie:  "mirador_terminal=true",
+			want:    []string{`terminal-theme`, `/static/css/tokens-terminal.css`, `Terminal <span class="tick">✓</span>`},
+			notWant: []string{`nintendish-theme`, `opencodish-theme`, `Nintendish <span class="tick">`},
+		},
+		{
+			name:    "explicit theme wins over legacy cookie",
+			cookie:  "mirador_theme=corporate; mirador_terminal=true",
+			notWant: []string{`terminal-theme`, `nintendish-theme`, `opencodish-theme`, `Terminal <span class="tick">`, `Nintendish <span class="tick">`},
+		},
+		{
+			name:    "no cookie defaults to corporate",
+			cookie:  "",
+			notWant: []string{`terminal-theme`, `nintendish-theme`, `opencodish-theme`},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			headers := map[string]string{}
+			if tt.cookie != "" {
+				headers["Cookie"] = tt.cookie
+			}
+			resp := api.request(http.MethodGet, "/", nil, headers)
+			defer resp.Body.Close()
+			if resp.StatusCode != http.StatusOK {
+				t.Fatalf("GET / status = %d, want 200", resp.StatusCode)
+			}
+			body := readBody(t, resp.Body)
+			for _, want := range tt.want {
+				if !strings.Contains(body, want) {
+					t.Fatalf("page is missing %q", want)
+				}
+			}
+			for _, notWant := range tt.notWant {
+				if strings.Contains(body, notWant) {
+					t.Fatalf("page unexpectedly contains %q", notWant)
+				}
+			}
+		})
+	}
+}
+
 func TestRestoreAccountAfterCategoryDeleted(t *testing.T) {
 	api, _ := newTestAPI(t)
 	category := createJSON[db.Category](t, api, "/api/v1/categories", map[string]any{"name": "Work"})

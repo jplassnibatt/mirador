@@ -16,11 +16,19 @@
   <link rel="stylesheet" href="/static/css/tokens-terminal.css">
   <link rel="stylesheet" href="/static/css/style-terminal.css">
   {{end}}
+  {{if .Nintendish}}
+  <link rel="stylesheet" href="/static/css/tokens-nintendish.css">
+  <link rel="stylesheet" href="/static/css/style-nintendish.css">
+  {{end}}
+  {{if .Opencodish}}
+  <link rel="stylesheet" href="/static/css/tokens-opencodish.css">
+  <link rel="stylesheet" href="/static/css/style-opencodish.css">
+  {{end}}
   <script src="/static/js/vendor/marked.min.js" defer></script>
   <script src="/static/js/vendor/dompurify.min.js" defer></script>
   <script src="/static/js/app.js" defer></script>
 </head>
-<body{{if or .Compact .Terminal}} class="{{if .Compact}}compact{{end}}{{if .Terminal}}{{if .Compact}} {{end}}terminal-theme{{end}}"{{end}}>
+<body{{if or .Compact .Terminal .Nintendish .Opencodish}} class="{{if .Compact}}compact{{end}}{{if .Terminal}}{{if or .Compact}} {{end}}terminal-theme{{end}}{{if .Nintendish}}{{if or .Compact .Terminal}} {{end}}nintendish-theme{{end}}{{if .Opencodish}}{{if or .Compact .Terminal .Nintendish}} {{end}}opencodish-theme{{end}}"{{end}}>
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
   <aside class="sidebar" aria-label="Main navigation">
     <div class="sidebar-header">
@@ -59,8 +67,10 @@
         <details class="facet-menu" data-theme-menu style="flex: 1; position: relative;">
           <summary class="button ghost small" type="button" data-theme-button style="width: 100%; justify-content: space-between;">Theme</summary>
           <div class="facet-panel" role="group" aria-label="Theme">
-            <button type="button" class="button ghost small {{if not .Terminal}}active{{end}}" data-set-theme="corporate" style="justify-content: space-between; width: 100%;">Corporate{{if not .Terminal}} <span class="tick">✓</span>{{end}}</button>
+            <button type="button" class="button ghost small {{if and (not .Terminal) (not .Nintendish) (not .Opencodish)}}active{{end}}" data-set-theme="corporate" style="justify-content: space-between; width: 100%;">Corporate{{if and (not .Terminal) (not .Nintendish) (not .Opencodish)}} <span class="tick">✓</span>{{end}}</button>
             <button type="button" class="button ghost small {{if .Terminal}}active{{end}}" data-set-theme="terminal" style="justify-content: space-between; width: 100%;">Terminal{{if .Terminal}} <span class="tick">✓</span>{{end}}</button>
+            <button type="button" class="button ghost small {{if .Nintendish}}active{{end}}" data-set-theme="nintendish" style="justify-content: space-between; width: 100%;">Nintendish{{if .Nintendish}} <span class="tick">✓</span>{{end}}</button>
+            <button type="button" class="button ghost small {{if .Opencodish}}active{{end}}" data-set-theme="opencodish" style="justify-content: space-between; width: 100%;">Opencodish{{if .Opencodish}} <span class="tick">✓</span>{{end}}</button>
           </div>
         </details>
       </div>

@@ -26,6 +26,8 @@ type pageData struct {
 	AEOptions        []string
 	Compact          bool
 	Terminal         bool
+	Nintendish       bool
+	Opencodish       bool
 	ShowDone         bool
 	AIStale          int
 	Status           string
@@ -155,10 +157,18 @@ func (s *Server) baseData(r *http.Request, title, nav string) (pageData, error) 
 		data.Compact = queryBoolFromValue(cookie.Value)
 	}
 
-	// Terminal theme affects the shared layout on every page.
-	if cookie, err := r.Cookie("mirador_terminal"); err == nil {
-		data.Terminal = queryBoolFromValue(cookie.Value)
+	// Theme family affects the shared layout on every page. mirador_theme
+	// (corporate|terminal|nintendish|opencodish) is authoritative; mirador_terminal is
+	// the legacy boolean cookie, kept as a fallback for older clients.
+	theme := "corporate"
+	if cookie, err := r.Cookie("mirador_theme"); err == nil {
+		theme = strings.ToLower(strings.TrimSpace(cookie.Value))
+	} else if cookie, err := r.Cookie("mirador_terminal"); err == nil && queryBoolFromValue(cookie.Value) {
+		theme = "terminal"
 	}
+	data.Terminal = theme == "terminal"
+	data.Nintendish = theme == "nintendish"
+	data.Opencodish = theme == "opencodish"
 
 	// Section counts shown next to page titles. The account count respects the
 	// active filters so it matches the displayed list rather than the total.

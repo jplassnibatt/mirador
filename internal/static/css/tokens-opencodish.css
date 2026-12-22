@@ -1,0 +1,89 @@
+/* ============================================================
+   MIRADOR — OPENCODISH THEME TOKENS
+   OpenCode's terminal-native aesthetic: one monospaced face, warm
+   cream canvas (#fdfcfc), near-black ink (#201d1d), flat blocks
+   separated by 1px hairlines, no shadows, 4px radius only on
+   interactive elements. Light/dark follow html[data-theme].
+   Text pairings verified >= 4.5:1 (WCAG AA), UI boundaries >= 3:1.
+   ============================================================ */
+
+.opencodish-theme {
+  /* Surfaces — one flat cream field; containers separate by hairline,
+     never by surface alternation. */
+  --bg: #fdfcfc;
+  --panel: #fdfcfc;
+  --panel-2: #f1eeee;
+  --panel-3: #e8e5e5;
+
+  /* Text — ink ladder: ink, mute, stone (ash reserved for disabled) */
+  --text: #201d1d;
+  --muted: #646262;
+  --faint: #6e6e73;
+
+  /* Borders — hairline dividers; hairline-strong for interactive edges */
+  --border: rgba(15, 0, 0, 0.12);
+  --border-strong: #646262;
+  --ring: 0 0 0 1px var(--text);
+
+  /* Accent — the brand is ink: primary CTAs are ink fills with cream
+     text, links are ink. Apple Blue stays reserved for in-TUI states. */
+  --accent: #201d1d;
+  --accent-hover: #0f0000;
+  --accent-soft: #f1eeee;
+  --accent-text: #201d1d;
+
+  /* Semantic — Apple HIG ramp, deepened where it must read as text */
+  --danger: #d70015;
+  --danger-soft: #fbe9e7;
+  --warn: #995f06;
+  --warn-soft: #faf2e3;
+  --ok: #177a33;
+  --ok-soft: #e3f5e8;
+
+  --handle: #9a9898;
+
+  /* Depth — none. Nothing lifts, nothing floats. */
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+
+  /* Shape — 0 on containers, 4px on interactive elements only */
+  --radius: 0;
+  --radius-sm: 4px;
+  --radius-full: 9999px;
+
+  /* Type — one monospaced face carries every role */
+  --font-family: "Berkeley Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+/* Dark: the hero TUI's near-black becomes the whole chassis; the cream
+   ink polarity flips so text and CTAs keep the same relationship. */
+html[data-theme="dark"] .opencodish-theme {
+  --bg: #1a1717;
+  --panel: #201d1d;
+  --panel-2: #302c2c;
+  --panel-3: #3a3636;
+
+  --text: #fdfcfc;
+  --muted: #bab8b8;
+  --faint: #9a9898;
+
+  --border: rgba(253, 252, 252, 0.18);
+  --border-strong: #9a9898;
+  --ring: 0 0 0 1px var(--text);
+
+  --accent: #fdfcfc;
+  --accent-hover: #e8e6e6;
+  --accent-soft: #302c2c;
+  --accent-text: #fdfcfc;
+
+  --danger: #ff6961;
+  --danger-soft: #3d1f1d;
+  --warn: #ffb340;
+  --warn-soft: #3a2c12;
+  --ok: #4fd873;
+  --ok-soft: #16321f;
+
+  --handle: #9a9898;
+}

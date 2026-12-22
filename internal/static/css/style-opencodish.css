@@ -1,0 +1,140 @@
+/* ============================================================
+   MIRADOR — OPENCODISH THEME COMPONENTS
+   OpenCode's manpage chrome over the token layer: flat cream field,
+   hairline separators, monospaced labels, ink CTAs, a 2px tab rule,
+   and one inverted TUI-style status strip. No shadows, no gradients
+   (the depth tokens are already "none").
+   ============================================================ */
+
+/* --- Sidebar: primary-nav strip on the canvas, hairline right rule --- */
+.opencodish-theme .sidebar {
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+}
+
+.opencodish-theme .sidebar-header {
+  border-bottom: 1px solid var(--border);
+}
+
+.opencodish-theme .brand {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Nav rows: flat tabs (2px selection rule), not chips */
+.opencodish-theme .sidebar-nav a {
+  color: var(--muted);
+  font-weight: 500;
+  border-radius: 0;
+  border-left: 2px solid transparent;
+}
+
+.opencodish-theme .sidebar-nav a:hover {
+  color: var(--text);
+  background: var(--panel-2);
+  text-decoration: none;
+}
+
+.opencodish-theme .sidebar-nav a.active {
+  color: var(--text);
+  background: transparent;
+  border-left-color: var(--text);
+  font-weight: 700;
+}
+
+/* Ghost chips: outlined rectangles on the canvas */
+.opencodish-theme .sidebar .button.ghost {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--muted);
+}
+
+.opencodish-theme .sidebar .button.ghost:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+/* The one inverted surface: a mini TUI status strip. Polarity flips
+   automatically in dark mode (cream card on carbon chassis). */
+.opencodish-theme .sidebar-status {
+  background: var(--text);
+  color: var(--panel);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.55rem;
+}
+
+.opencodish-theme .sidebar-status a,
+.opencodish-theme .sidebar-status strong {
+  color: inherit;
+}
+
+.opencodish-theme .sidebar-status .muted {
+  color: color-mix(in srgb, var(--panel) 70%, var(--text));
+}
+
+/* --- Buttons: monospaced medium labels, flat press, no glow --- */
+.opencodish-theme .button {
+  font-weight: 500;
+}
+
+.opencodish-theme .button:hover,
+.opencodish-theme .button.ghost:hover {
+  box-shadow: none;
+}
+
+.opencodish-theme .button:not(.ghost):active {
+  background: var(--accent-hover);
+  transform: none;
+}
+
+/* Dark flips the accent to cream, so filled labels must go back to ink.
+   Ghost buttons keep the inherited --text (cream on carbon) — scoping this
+   to :not(.ghost) is what keeps them readable. */
+html[data-theme="dark"] .opencodish-theme .button:not(.ghost) {
+  color: #201d1d;
+}
+
+
+/* --- Inputs: hairline-strong boundary (a11y floor), 4px corner --- */
+.opencodish-theme input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+.opencodish-theme select,
+.opencodish-theme textarea {
+  border-color: var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+/* --- Badges & chips: 4px rectangles, never pills — a long pill label
+   ("No due date") wraps into a lopsided oval at narrow widths --- */
+.opencodish-theme .badge,
+.opencodish-theme .overdue-badge,
+.opencodish-theme .count,
+.opencodish-theme .facet-count,
+.opencodish-theme .pill,
+.opencodish-theme .tag-chip,
+.opencodish-theme .note-flag {
+  border-radius: var(--radius-sm);
+}
+
+/* Status pills read as outlined filter tabs next to the heading */
+.opencodish-theme .pill {
+  border: 1px solid var(--border-strong);
+}
+
+.opencodish-theme .pill.active {
+  background: var(--text);
+  color: var(--panel);
+  border-color: var(--text);
+}
+
+.opencodish-theme .pill.active .count {
+  background: transparent;
+  color: inherit;
+}
+
+/* --- Overlays: flat fields edged with a hairline, no shadow --- */
+.opencodish-theme .drawer,
+.opencodish-theme dialog {
+  border: 1px solid var(--border-strong);
+  box-shadow: none;
+}

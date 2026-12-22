@@ -26,7 +26,7 @@ import (
 var version = "dev"
 
 func main() {
-	addr := flag.String("addr", envOr("MIRADOR_ADDR", "127.0.0.1:8080"), "listen address (localhost only by default)")
+	addr := flag.String("addr", envOr("MIRADOR_ADDR", "127.0.0.1:4300"), "listen address (localhost only by default)")
 	dbPath := flag.String("db", envOr("MIRADOR_DB", ""), "SQLite database path (default: user config directory)")
 	flag.Parse()
 

@@ -13,17 +13,17 @@
 set -e
 
 # Preflight: detect and stop running Mirador on the default port
-if lsof -ti :8080 >/dev/null 2>&1; then
-  echo "==> Mirador appears to be running on port 8080. Stopping it..."
-  # Kill the specific PID holding port 8080
-  lsof -ti :8080 | xargs -r kill 2>/dev/null
+if lsof -ti :4300 >/dev/null 2>&1; then
+  echo "==> Mirador appears to be running on port 4300. Stopping it..."
+  # Kill the specific PID holding port 4300
+  lsof -ti :4300 | xargs -r kill 2>/dev/null
   sleep 1
   # If still there, force kill
-  if lsof -ti :8080 >/dev/null 2>&1; then
-    lsof -ti :8080 | xargs -r kill -9 2>/dev/null
+  if lsof -ti :4300 >/dev/null 2>&1; then
+    lsof -ti :4300 | xargs -r kill -9 2>/dev/null
     sleep 1
   fi
-  if lsof -ti :8080 >/dev/null 2>&1; then
+  if lsof -ti :4300 >/dev/null 2>&1; then
     echo "    Could not stop existing process. Please quit Mirador manually." >&2
     exit 1
   fi

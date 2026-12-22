@@ -1,0 +1,149 @@
+/* ============================================================
+   MIRADOR — NINTENDISH THEME COMPONENTS
+   Nintendo.com (2001) console chrome over the token layer: carbon
+   halftone command sidebar, gold wayfinding, uppercase silkscreen
+   legends, recessed input plates. Depth and shape come from
+   tokens-nintendish.css.
+   ============================================================ */
+
+/* --- Sidebar: carbon command slab with halftone speaker-grille --- */
+.nintendish-theme .sidebar {
+  background-color: #21242e;
+  background-image: radial-gradient(rgba(159, 190, 231, 0.07) 1px, transparent 1.4px);
+  background-size: 4px 4px;
+  border-right: 2px solid #3d4f97;
+  color: #9fbee7;
+}
+
+html[data-theme="dark"] .nintendish-theme .sidebar {
+  border-right-color: #6479d1;
+}
+
+.nintendish-theme .sidebar-header {
+  border-bottom: 1px solid #3d4f97;
+}
+
+.nintendish-theme .brand {
+  color: #ffffff;
+  font-family: "Arial Black", Arial, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Nav words glow on carbon — the signature gold-over-slate voice */
+.nintendish-theme .sidebar-nav a {
+  color: #9fbee7; /* 8.1:1 on carbon */
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+  font-size: 0.78rem;
+  border-radius: 0;
+  border-left: 3px solid transparent;
+}
+
+.nintendish-theme .sidebar-nav a:hover {
+  color: #ffffff;
+  background: rgba(159, 190, 231, 0.12);
+}
+
+.nintendish-theme .sidebar-nav a.active {
+  color: #e48600; /* nav gold — 5.7:1 on carbon */
+  background: rgba(228, 134, 0, 0.14);
+  border-left-color: #e48600;
+}
+
+.nintendish-theme .sidebar .muted,
+.nintendish-theme .sidebar-status,
+.nintendish-theme .sidebar-link {
+  color: #8ba1d4; /* 6.0:1 on carbon */
+}
+
+.nintendish-theme .sidebar a:hover {
+  color: #ffffff;
+}
+
+/* Sidebar chrome buttons: dark utility chips with a visible seam */
+.nintendish-theme .sidebar .button.ghost {
+  background: #2b2f3d;
+  border-color: #5a6fc4; /* 3.3:1 boundary on carbon */
+  color: #9fbee7;
+}
+
+.nintendish-theme .sidebar .button.ghost:hover {
+  background: #343949;
+  color: #ffffff;
+}
+
+.nintendish-theme .sidebar .button.ghost[aria-pressed="true"] {
+  background: #3a2e14;
+  border-color: #e48600;
+  color: #ecab37;
+}
+
+/* Focus must clear 3:1 on carbon — amber, not the deep-gold accent */
+.nintendish-theme .sidebar *:focus-visible {
+  outline-color: #ecab37;
+}
+
+/* Dotted hairline divider — the recurring Y2K chrome detail */
+.nintendish-theme .sidebar-divider {
+  background: none;
+  height: 0;
+  border-top: 1px dotted #60619c;
+  margin: 0.5rem 0;
+}
+
+/* --- Buttons: uppercase silkscreen legends + physical press --- */
+.nintendish-theme .button {
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+}
+
+.nintendish-theme .button:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.nintendish-theme .button:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .nintendish-theme .button {
+  color: #14161d; /* carbon ink on gold/red fills — 6:1+ */
+}
+
+.nintendish-theme .button.ghost {
+  box-shadow: none;
+}
+
+/* --- Section-label-bar voice: uppercase + tracking on structure --- */
+.nintendish-theme h1,
+.nintendish-theme .category-head,
+.nintendish-theme .date-head,
+.nintendish-theme .drawer-header h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* --- Inputs: recessed plates (level-0 inset), sharp corners --- */
+.nintendish-theme input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+.nintendish-theme select,
+.nintendish-theme textarea {
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 1px 2px rgba(61, 79, 151, 0.22);
+}
+
+html[data-theme="dark"] .nintendish-theme input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+html[data-theme="dark"] .nintendish-theme select,
+html[data-theme="dark"] .nintendish-theme textarea {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* --- Badges and counters: sharp utility marks, not pills --- */
+.nintendish-theme .badge,
+.nintendish-theme .overdue-badge,
+.nintendish-theme .count {
+  border-radius: 2px;
+}

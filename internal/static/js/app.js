@@ -66,16 +66,6 @@
   });
   syncThemeToggle();
 
-  // Theme menu: Corporate / Terminal. Sets the mirador_terminal cookie and
-  // reloads so the server renders the matching body class and active button.
-  document.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-set-theme]");
-    if (!button) return;
-    const terminal = button.dataset.setTheme === "terminal";
-    document.cookie = `mirador_terminal=${terminal}; path=/; SameSite=Lax`;
-    window.location.reload();
-  });
-
   // Mobile sidebar drawer
   const sidebarToggle = document.querySelector("[data-sidebar-toggle]");
   const sidebar = document.querySelector(".sidebar");
@@ -3403,23 +3393,13 @@
     });
   })();
 
-  // Theme menu: select Corporate or Terminal theme
+  // Theme menu: select Corporate, Terminal or Nintendish theme
   (function setupThemeMenu() {
     const details = document.querySelector("[data-theme-menu]");
     if (!details) return;
     const summary = details.querySelector("summary");
     const panel = details.querySelector(".facet-panel");
     if (!summary || !panel) return;
-
-    // Sync theme class from localStorage if present
-    try {
-      const saved = localStorage.getItem("mirador.terminal");
-      if (saved !== null) {
-        const terminal = saved === "true";
-        if (terminal) document.body.classList.add("terminal-theme");
-        else document.body.classList.remove("terminal-theme");
-      }
-    } catch { }
 
     // Position the dropdown panel to the right of the sidebar button,
     // using position:fixed so it escapes the sidebar's overflow clipping.
@@ -3450,12 +3430,9 @@
       btn.addEventListener("click", (e) => {
         e.preventDefault();
         const theme = btn.getAttribute("data-set-theme");
-        const isTerminal = theme === "terminal";
-        if (isTerminal) document.body.classList.add("terminal-theme");
-        else document.body.classList.remove("terminal-theme");
-        try { localStorage.setItem("mirador.terminal", String(isTerminal)); } catch { }
+        try { localStorage.setItem("mirador.theme", theme); } catch { }
         try {
-          document.cookie = "mirador_terminal=" + String(isTerminal) + "; path=/; max-age=31536000";
+          document.cookie = "mirador_theme=" + theme + "; path=/; max-age=31536000; SameSite=Lax";
         } catch { }
         window.location.reload();
       });

@@ -1,0 +1,101 @@
+/* ============================================================
+   MIRADOR — NINTENDISH THEME TOKENS
+   Nintendo.com (2001) "console chrome": pale periwinkle canvas,
+   carbon command layer, gold/amber wayfinding, hard bevel seams.
+   Light/dark follow html[data-theme] like the base theme; the
+   carbon sidebar is identical in both schemes (carbon is carbon).
+   Text pairings verified >= 4.5:1 (WCAG AA), UI boundaries >= 3:1.
+   ============================================================ */
+
+.nintendish-theme {
+  /* Surfaces — light: pale periwinkle canvas, white + platinum plates */
+  --bg: #dde8f5;
+  --panel: #ffffff;
+  --panel-2: #dedede;
+  --panel-3: #c0d5e6;
+
+  /* Text — carbon ink, chrome-indigo secondary, muted-indigo faint */
+  --text: #21242e;
+  --muted: #3d4f97;
+  --faint: #5a5b94;
+
+  /* Borders — bevel seams */
+  --border: #5a5f8c;
+  --border-strong: #3d4f97;
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+
+  /* Accent — deep gold: passes as link text on the canvas and as button
+     fill under white label text. The vibrant nav-gold/amber live in the
+     soft tokens and the sidebar's hardcoded nav voice. */
+  --accent: #8a5200;
+  --accent-hover: #6d3f00;
+  --accent-soft: #f7e7c6;
+  --accent-text: #7a4800;
+
+  /* Semantic — brand red darkened for AA text; systems teal stands in
+     for the ok/success voice (the palette has no green). */
+  --danger: #c40010;
+  --danger-soft: #fbdfe1;
+  --warn: #7d5800;
+  --warn-soft: #f6ecd2;
+  --ok: #206479;
+  --ok-soft: #dcebee;
+
+  --handle: #5a5b94;
+
+  /* Depth — hard bevel seams, no soft blur (elevation is physical) */
+  --shadow-sm: 0 1px 0 rgba(33, 36, 46, 0.28);
+  --shadow: 0 2px 0 rgba(61, 79, 151, 0.3);
+  --shadow-lg: 4px 4px 0 rgba(33, 36, 46, 0.22);
+  --shadow-xl: 6px 6px 0 rgba(33, 36, 46, 0.22);
+
+  /* Shape — sharp chrome, rationed roundness */
+  --radius: 4px;
+  --radius-sm: 2px;
+  --radius-full: 999px;
+
+  /* Type — era-correct Arial on a denser scale */
+  --font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --text-xs: 0.72rem;
+  --text-sm: 0.78rem;
+  --text-base: 0.84rem;
+  --text-lg: 0.92rem;
+  --text-xl: 1rem;
+  --text-2xl: 1.12rem;
+}
+
+/* Dark: the carbon command layer becomes the chassis; the periwinkle
+   chrome survives as borders and secondary text in the sky/ice family. */
+html[data-theme="dark"] .nintendish-theme {
+  --bg: #1c1f28;
+  --panel: #262a36;
+  --panel-2: #303544;
+  --panel-3: #3a4152;
+
+  --text: #dedede; /* platinum — 10.7:1 on panel */
+  --muted: #9fbee7; /* pale sky — 7.5:1 */
+  --faint: #8ba1d4; /* light periwinkle — 5.6:1 */
+
+  --border: #6479d1; /* chrome indigo lightened for 3:1 on panel-2 */
+  --border-strong: #8ba1d4;
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+
+  --accent: #e48600; /* nav gold — 5.3:1 as text on panel */
+  --accent-hover: #f68d1f; /* signal orange */
+  --accent-soft: #3a2e14;
+  --accent-text: #ecab37; /* amber — 7.1:1 on panel */
+
+  --danger: #ff6b74; /* brand red lightened — 5.2:1 */
+  --danger-soft: #3d1a1e;
+  --warn: #ecab37;
+  --warn-soft: #3a3014;
+  --ok: #4fa3bd; /* systems teal lightened — 5.0:1 */
+  --ok-soft: #16333c;
+
+  --handle: #8ba1d4;
+
+  --shadow-sm: 0 1px 0 rgba(159, 190, 231, 0.14);
+  --shadow: 0 2px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(159, 190, 231, 0.07);
+  --shadow-lg: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  --shadow-xl: 6px 6px 0 rgba(0, 0, 0, 0.5);
+}
