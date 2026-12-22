@@ -72,6 +72,14 @@
   color: color-mix(in srgb, var(--panel) 70%, var(--text));
 }
 
+/* Issue link in the sidebar footer: one sentence per row. Monospace is wide,
+   so drop a step from the base 0.8rem and keep the two lines from wrapping. */
+.opencodish-theme .sidebar-link {
+  font-size: 0.7rem;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+
 /* --- Buttons: monospaced medium labels, flat press, no glow --- */
 .opencodish-theme .button {
   font-weight: 500;

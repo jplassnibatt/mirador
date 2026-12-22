@@ -2,8 +2,8 @@
    MIRADOR — NINTENDISH THEME TOKENS
    Nintendo.com (2001) "console chrome": pale periwinkle canvas,
    carbon command layer, gold/amber wayfinding, hard bevel seams.
-   Light/dark follow html[data-theme] like the base theme; the
-   carbon sidebar is identical in both schemes (carbon is carbon).
+   Light/dark follow html[data-theme]: light keeps the carbon command
+   slab sidebar; dark flips its polarity to a pale-sky chrome rail.
    Text pairings verified >= 4.5:1 (WCAG AA), UI boundaries >= 3:1.
    ============================================================ */
 

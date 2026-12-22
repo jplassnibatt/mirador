@@ -23,12 +23,24 @@ html[data-theme="dark"] .nintendish-theme .sidebar {
   border-bottom: 1px solid #3d4f97;
 }
 
+/* Brand = Mirador logo mark (outside) + Nintendo racetrack pill around the
+   wordmark alone: red #e60012 on an outlined white pill (4.8:1). */
 .nintendish-theme .brand {
-  color: #ffffff;
   font-family: "Arial Black", Arial, sans-serif;
   font-weight: 900;
+  font-size: 1rem;
+  gap: 0.4rem;
+}
+
+.nintendish-theme .brand-word {
+  background: #ffffff;
+  border: 1px solid #e60012;
+  border-radius: 999px;
+  color: #e60012;
   text-transform: uppercase;
   letter-spacing: 1px;
+  line-height: 1.2;
+  padding: 0.12rem 0.65rem;
 }
 
 /* Nav words glow on carbon — the signature gold-over-slate voice */
@@ -47,10 +59,13 @@ html[data-theme="dark"] .nintendish-theme .sidebar {
   background: rgba(159, 190, 231, 0.12);
 }
 
+/* Active row: gold words (nav-gold) with Nintendo Red as the indicator
+   bar (ex-app-shell-row: "Active state uses brand primary"). #e60012 on
+   the darkened #1b1e27 row = 3.4:1, clearing the 3:1 UI boundary floor. */
 .nintendish-theme .sidebar-nav a.active {
-  color: #e48600; /* nav gold — 5.7:1 on carbon */
-  background: rgba(228, 134, 0, 0.14);
-  border-left-color: #e48600;
+  color: #e48600; /* nav gold — 6.2:1 on #1b1e27 */
+  background: #1b1e27;
+  border-left-color: #e60012;
 }
 
 .nintendish-theme .sidebar .muted,
@@ -61,6 +76,97 @@ html[data-theme="dark"] .nintendish-theme .sidebar {
 
 .nintendish-theme .sidebar a:hover {
   color: #ffffff;
+}
+
+.nintendish-theme .sidebar-status a {
+  color: #8ba1d4; /* match the footer status voice — 6.0:1 on carbon */
+}
+
+.nintendish-theme .sidebar-status strong {
+  color: #ffffff; /* dark-theme --text would vanish on the carbon rail */
+}
+
+.nintendish-theme .sidebar a.brand:hover {
+  text-decoration: none;
+}
+
+.nintendish-theme .sidebar a.brand:hover .brand-word {
+  color: #c40010; /* deeper brand red — 6.3:1 on the white pill */
+}
+
+/* --- Dark scheme: polarity flips the command rail. The carbon slab
+   becomes a pale periwinkle (canvas-soft #9fbee7) chrome strip with
+   carbon ink, deep-indigo accents and the brand-red indicator. --- */
+html[data-theme="dark"] .nintendish-theme .sidebar {
+  background-color: #9fbee7;
+  background-image: radial-gradient(rgba(33, 36, 46, 0.10) 1px, transparent 1.4px);
+  border-right: 2px solid #3d4f97;
+  color: #21242e;
+}
+
+html[data-theme="dark"] .nintendish-theme .sidebar-header,
+html[data-theme="dark"] .nintendish-theme .sidebar-footer {
+  border-color: #3d4f97;
+}
+
+html[data-theme="dark"] .nintendish-theme .sidebar-nav a {
+  color: #21242e; /* carbon on pale sky — 8.1:1 */
+}
+
+html[data-theme="dark"] .nintendish-theme .sidebar-nav a:hover {
+  color: #21242e;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+html[data-theme="dark"] .nintendish-theme .sidebar-nav a.active {
+  color: #21242e;
+  background: rgba(255, 255, 255, 0.6);
+  border-left-color: #c40010; /* red indicator — 4.8:1 on the active row */
+}
+
+html[data-theme="dark"] .nintendish-theme .sidebar .muted,
+html[data-theme="dark"] .nintendish-theme .sidebar-status,
+html[data-theme="dark"] .nintendish-theme .sidebar-link,
+html[data-theme="dark"] .nintendish-theme .sidebar-status a {
+  color: #2c3a78; /* 5.5:1 on pale sky */
+}
+
+html[data-theme="dark"] .nintendish-theme .sidebar-status strong {
+  color: #21242e;
+}
+
+html[data-theme="dark"] .nintendish-theme .sidebar a:hover {
+  color: #21242e;
+}
+
+html[data-theme="dark"] .nintendish-theme .sidebar .button.ghost {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: #3d4f97; /* 4.0:1 boundary on pale sky */
+  color: #21242e;
+}
+
+html[data-theme="dark"] .nintendish-theme .sidebar .button.ghost:hover {
+  background: #ffffff;
+  border-color: #21242e;
+  color: #21242e;
+}
+
+html[data-theme="dark"] .nintendish-theme .sidebar .button.ghost[aria-pressed="true"] {
+  background: #f7e7c6;
+  border-color: #8a5200;
+  color: #7a4800; /* 6.2:1 on amber chip */
+}
+
+html[data-theme="dark"] .nintendish-theme .sidebar-divider {
+  border-top-color: #3d4f97;
+}
+
+html[data-theme="dark"] .nintendish-theme .sidebar *:focus-visible {
+  outline-color: #21242e; /* carbon focus — 8.1:1 on pale sky */
+}
+
+html[data-theme="dark"] .nintendish-theme .sidebar a.brand:hover .brand-word {
+  color: #c40010;
 }
 
 /* Sidebar chrome buttons: dark utility chips with a visible seam */
@@ -84,6 +190,16 @@ html[data-theme="dark"] .nintendish-theme .sidebar {
 /* Focus must clear 3:1 on carbon — amber, not the deep-gold accent */
 .nintendish-theme .sidebar *:focus-visible {
   outline-color: #ecab37;
+}
+
+/* Selected-theme tick sits on a sidebar chip: amber on the light carbon
+   chip, carbon on the dark pale-sky chip (the global accent gold fails both). */
+.nintendish-theme .sidebar .facet-panel .tick {
+  color: #ecab37;
+}
+
+html[data-theme="dark"] .nintendish-theme .sidebar .facet-panel .tick {
+  color: #21242e;
 }
 
 /* Dotted hairline divider — the recurring Y2K chrome detail */
@@ -110,12 +226,22 @@ html[data-theme="dark"] .nintendish-theme .sidebar {
   box-shadow: none;
 }
 
-html[data-theme="dark"] .nintendish-theme .button {
+/* Only filled buttons flip to ink in dark (they sit on gold/red fills).
+   Ghost buttons stay on the dark panel and must keep their light label. */
+html[data-theme="dark"] .nintendish-theme .button:not(.ghost) {
   color: #14161d; /* carbon ink on gold/red fills — 6:1+ */
 }
 
 .nintendish-theme .button.ghost {
   box-shadow: none;
+}
+
+/* Dropdown caret rides the filled button's label colour (white on gold in
+   light, carbon ink on gold in dark) instead of the sky muted tone. */
+.nintendish-theme .new-dropdown .new-arrow,
+.nintendish-theme .new-dropdown .new-arrow:hover {
+  color: inherit;
+  background: transparent;
 }
 
 /* --- Section-label-bar voice: uppercase + tracking on structure --- */
